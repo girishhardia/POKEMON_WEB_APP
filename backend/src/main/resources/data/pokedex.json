@@ -1,0 +1,4297 @@
+[
+  {
+    "id": "bulbasaur",
+    "dexNumber": 1,
+    "name": "Bulbasaur",
+    "types": [
+      "GRASS",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 45,
+      "atk": 49,
+      "def": 49,
+      "spa": 65,
+      "spd": 65,
+      "spe": 45
+    },
+    "moveIds": [
+      "tackle",
+      "vine-whip",
+      "growl",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/1-front.gif",
+      "backAnimated": "/sprites/1-back.gif",
+      "frontStatic": "/sprites/1-front.png",
+      "backStatic": "/sprites/1-back.png"
+    }
+  },
+  {
+    "id": "ivysaur",
+    "dexNumber": 2,
+    "name": "Ivysaur",
+    "types": [
+      "GRASS",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 62,
+      "def": 63,
+      "spa": 80,
+      "spd": 80,
+      "spe": 60
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "solar-beam",
+      "double-edge",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/2-front.gif",
+      "backAnimated": "/sprites/2-back.gif",
+      "frontStatic": "/sprites/2-front.png",
+      "backStatic": "/sprites/2-back.png"
+    }
+  },
+  {
+    "id": "venusaur",
+    "dexNumber": 3,
+    "name": "Venusaur",
+    "types": [
+      "GRASS",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 82,
+      "def": 83,
+      "spa": 100,
+      "spd": 100,
+      "spe": 80
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "solar-beam",
+      "hyper-beam",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/3-front.gif",
+      "backAnimated": "/sprites/3-back.gif",
+      "frontStatic": "/sprites/3-front.png",
+      "backStatic": "/sprites/3-back.png"
+    }
+  },
+  {
+    "id": "charmander",
+    "dexNumber": 4,
+    "name": "Charmander",
+    "types": [
+      "FIRE"
+    ],
+    "baseStats": {
+      "hp": 39,
+      "atk": 52,
+      "def": 43,
+      "spa": 60,
+      "spd": 50,
+      "spe": 65
+    },
+    "moveIds": [
+      "scratch",
+      "ember",
+      "growl",
+      "smokescreen"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/4-front.gif",
+      "backAnimated": "/sprites/4-back.gif",
+      "frontStatic": "/sprites/4-front.png",
+      "backStatic": "/sprites/4-back.png"
+    }
+  },
+  {
+    "id": "charmeleon",
+    "dexNumber": 5,
+    "name": "Charmeleon",
+    "types": [
+      "FIRE"
+    ],
+    "baseStats": {
+      "hp": 58,
+      "atk": 64,
+      "def": 58,
+      "spa": 80,
+      "spd": 65,
+      "spe": 80
+    },
+    "moveIds": [
+      "fire-blast",
+      "mega-kick",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/5-front.gif",
+      "backAnimated": "/sprites/5-back.gif",
+      "frontStatic": "/sprites/5-front.png",
+      "backStatic": "/sprites/5-back.png"
+    }
+  },
+  {
+    "id": "charizard",
+    "dexNumber": 6,
+    "name": "Charizard",
+    "types": [
+      "FIRE",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 78,
+      "atk": 84,
+      "def": 78,
+      "spa": 109,
+      "spd": 85,
+      "spe": 100
+    },
+    "moveIds": [
+      "fire-blast",
+      "wing-attack",
+      "hyper-beam",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/6-front.gif",
+      "backAnimated": "/sprites/6-back.gif",
+      "frontStatic": "/sprites/6-front.png",
+      "backStatic": "/sprites/6-back.png"
+    }
+  },
+  {
+    "id": "squirtle",
+    "dexNumber": 7,
+    "name": "Squirtle",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 44,
+      "atk": 48,
+      "def": 65,
+      "spa": 50,
+      "spd": 64,
+      "spe": 43
+    },
+    "moveIds": [
+      "tackle",
+      "water-gun",
+      "tail-whip",
+      "withdraw"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/7-front.gif",
+      "backAnimated": "/sprites/7-back.gif",
+      "frontStatic": "/sprites/7-front.png",
+      "backStatic": "/sprites/7-back.png"
+    }
+  },
+  {
+    "id": "wartortle",
+    "dexNumber": 8,
+    "name": "Wartortle",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 59,
+      "atk": 63,
+      "def": 80,
+      "spa": 65,
+      "spd": 80,
+      "spe": 58
+    },
+    "moveIds": [
+      "hydro-pump",
+      "blizzard",
+      "mega-kick",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/8-front.gif",
+      "backAnimated": "/sprites/8-back.gif",
+      "frontStatic": "/sprites/8-front.png",
+      "backStatic": "/sprites/8-back.png"
+    }
+  },
+  {
+    "id": "blastoise",
+    "dexNumber": 9,
+    "name": "Blastoise",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 79,
+      "atk": 83,
+      "def": 100,
+      "spa": 85,
+      "spd": 105,
+      "spe": 78
+    },
+    "moveIds": [
+      "hydro-pump",
+      "blizzard",
+      "hyper-beam",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/9-front.gif",
+      "backAnimated": "/sprites/9-back.gif",
+      "frontStatic": "/sprites/9-front.png",
+      "backStatic": "/sprites/9-back.png"
+    }
+  },
+  {
+    "id": "caterpie",
+    "dexNumber": 10,
+    "name": "Caterpie",
+    "types": [
+      "BUG"
+    ],
+    "baseStats": {
+      "hp": 45,
+      "atk": 30,
+      "def": 35,
+      "spa": 20,
+      "spd": 20,
+      "spe": 45
+    },
+    "moveIds": [
+      "tackle",
+      "string-shot",
+      "quick-attack",
+      "headbutt"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/10-front.gif",
+      "backAnimated": "/sprites/10-back.gif",
+      "frontStatic": "/sprites/10-front.png",
+      "backStatic": "/sprites/10-back.png"
+    }
+  },
+  {
+    "id": "metapod",
+    "dexNumber": 11,
+    "name": "Metapod",
+    "types": [
+      "BUG"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 20,
+      "def": 55,
+      "spa": 25,
+      "spd": 25,
+      "spe": 30
+    },
+    "moveIds": [
+      "harden",
+      "string-shot",
+      "tackle",
+      "quick-attack"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/11-front.gif",
+      "backAnimated": "/sprites/11-back.gif",
+      "frontStatic": "/sprites/11-front.png",
+      "backStatic": "/sprites/11-back.png"
+    }
+  },
+  {
+    "id": "butterfree",
+    "dexNumber": 12,
+    "name": "Butterfree",
+    "types": [
+      "BUG",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 45,
+      "def": 50,
+      "spa": 90,
+      "spd": 80,
+      "spe": 70
+    },
+    "moveIds": [
+      "aerial-ace",
+      "hyper-beam",
+      "psychic",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/12-front.gif",
+      "backAnimated": "/sprites/12-back.gif",
+      "frontStatic": "/sprites/12-front.png",
+      "backStatic": "/sprites/12-back.png"
+    }
+  },
+  {
+    "id": "weedle",
+    "dexNumber": 13,
+    "name": "Weedle",
+    "types": [
+      "BUG",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 35,
+      "def": 30,
+      "spa": 20,
+      "spd": 20,
+      "spe": 50
+    },
+    "moveIds": [
+      "poison-sting",
+      "string-shot",
+      "tackle",
+      "quick-attack"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/13-front.gif",
+      "backAnimated": "/sprites/13-back.gif",
+      "frontStatic": "/sprites/13-front.png",
+      "backStatic": "/sprites/13-back.png"
+    }
+  },
+  {
+    "id": "kakuna",
+    "dexNumber": 14,
+    "name": "Kakuna",
+    "types": [
+      "BUG",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 45,
+      "atk": 25,
+      "def": 50,
+      "spa": 25,
+      "spd": 25,
+      "spe": 35
+    },
+    "moveIds": [
+      "poison-sting",
+      "harden",
+      "string-shot",
+      "tackle"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/14-front.gif",
+      "backAnimated": "/sprites/14-back.gif",
+      "frontStatic": "/sprites/14-front.png",
+      "backStatic": "/sprites/14-back.png"
+    }
+  },
+  {
+    "id": "beedrill",
+    "dexNumber": 15,
+    "name": "Beedrill",
+    "types": [
+      "BUG",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 90,
+      "def": 40,
+      "spa": 45,
+      "spd": 80,
+      "spe": 75
+    },
+    "moveIds": [
+      "pin-missile",
+      "sludge-bomb",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/15-front.gif",
+      "backAnimated": "/sprites/15-back.gif",
+      "frontStatic": "/sprites/15-front.png",
+      "backStatic": "/sprites/15-back.png"
+    }
+  },
+  {
+    "id": "pidgey",
+    "dexNumber": 16,
+    "name": "Pidgey",
+    "types": [
+      "NORMAL",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 45,
+      "def": 40,
+      "spa": 35,
+      "spd": 35,
+      "spe": 56
+    },
+    "moveIds": [
+      "double-edge",
+      "wing-attack",
+      "mud-slap",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/16-front.gif",
+      "backAnimated": "/sprites/16-back.gif",
+      "frontStatic": "/sprites/16-front.png",
+      "backStatic": "/sprites/16-back.png"
+    }
+  },
+  {
+    "id": "pidgeotto",
+    "dexNumber": 17,
+    "name": "Pidgeotto",
+    "types": [
+      "NORMAL",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 63,
+      "atk": 60,
+      "def": 55,
+      "spa": 50,
+      "spd": 50,
+      "spe": 71
+    },
+    "moveIds": [
+      "double-edge",
+      "wing-attack",
+      "mud-slap",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/17-front.gif",
+      "backAnimated": "/sprites/17-back.gif",
+      "frontStatic": "/sprites/17-front.png",
+      "backStatic": "/sprites/17-back.png"
+    }
+  },
+  {
+    "id": "pidgeot",
+    "dexNumber": 18,
+    "name": "Pidgeot",
+    "types": [
+      "NORMAL",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 83,
+      "atk": 80,
+      "def": 75,
+      "spa": 70,
+      "spd": 70,
+      "spe": 101
+    },
+    "moveIds": [
+      "double-edge",
+      "wing-attack",
+      "mud-slap",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/18-front.gif",
+      "backAnimated": "/sprites/18-back.gif",
+      "frontStatic": "/sprites/18-front.png",
+      "backStatic": "/sprites/18-back.png"
+    }
+  },
+  {
+    "id": "rattata",
+    "dexNumber": 19,
+    "name": "Rattata",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 30,
+      "atk": 56,
+      "def": 35,
+      "spa": 25,
+      "spd": 35,
+      "spe": 72
+    },
+    "moveIds": [
+      "double-edge",
+      "iron-tail",
+      "crunch",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/19-front.gif",
+      "backAnimated": "/sprites/19-back.gif",
+      "frontStatic": "/sprites/19-front.png",
+      "backStatic": "/sprites/19-back.png"
+    }
+  },
+  {
+    "id": "raticate",
+    "dexNumber": 20,
+    "name": "Raticate",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 81,
+      "def": 60,
+      "spa": 50,
+      "spd": 70,
+      "spe": 97
+    },
+    "moveIds": [
+      "double-edge",
+      "iron-tail",
+      "crunch",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/20-front.gif",
+      "backAnimated": "/sprites/20-back.gif",
+      "frontStatic": "/sprites/20-front.png",
+      "backStatic": "/sprites/20-back.png"
+    }
+  },
+  {
+    "id": "spearow",
+    "dexNumber": 21,
+    "name": "Spearow",
+    "types": [
+      "NORMAL",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 60,
+      "def": 30,
+      "spa": 31,
+      "spd": 31,
+      "spe": 70
+    },
+    "moveIds": [
+      "double-edge",
+      "drill-peck",
+      "mud-slap",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/21-front.gif",
+      "backAnimated": "/sprites/21-back.gif",
+      "frontStatic": "/sprites/21-front.png",
+      "backStatic": "/sprites/21-back.png"
+    }
+  },
+  {
+    "id": "fearow",
+    "dexNumber": 22,
+    "name": "Fearow",
+    "types": [
+      "NORMAL",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 90,
+      "def": 65,
+      "spa": 61,
+      "spd": 61,
+      "spe": 100
+    },
+    "moveIds": [
+      "double-edge",
+      "drill-peck",
+      "mud-slap",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/22-front.gif",
+      "backAnimated": "/sprites/22-back.gif",
+      "frontStatic": "/sprites/22-front.png",
+      "backStatic": "/sprites/22-back.png"
+    }
+  },
+  {
+    "id": "ekans",
+    "dexNumber": 23,
+    "name": "Ekans",
+    "types": [
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 35,
+      "atk": 60,
+      "def": 44,
+      "spa": 40,
+      "spd": 54,
+      "spe": 55
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "double-edge",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/23-front.gif",
+      "backAnimated": "/sprites/23-back.gif",
+      "frontStatic": "/sprites/23-front.png",
+      "backStatic": "/sprites/23-back.png"
+    }
+  },
+  {
+    "id": "arbok",
+    "dexNumber": 24,
+    "name": "Arbok",
+    "types": [
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 95,
+      "def": 69,
+      "spa": 65,
+      "spd": 79,
+      "spe": 80
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "double-edge",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/24-front.gif",
+      "backAnimated": "/sprites/24-back.gif",
+      "frontStatic": "/sprites/24-front.png",
+      "backStatic": "/sprites/24-back.png"
+    }
+  },
+  {
+    "id": "pikachu",
+    "dexNumber": 25,
+    "name": "Pikachu",
+    "types": [
+      "ELECTRIC"
+    ],
+    "baseStats": {
+      "hp": 35,
+      "atk": 55,
+      "def": 40,
+      "spa": 50,
+      "spd": 50,
+      "spe": 90
+    },
+    "moveIds": [
+      "thunder",
+      "mega-kick",
+      "iron-tail",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/25-front.gif",
+      "backAnimated": "/sprites/25-back.gif",
+      "frontStatic": "/sprites/25-front.png",
+      "backStatic": "/sprites/25-back.png"
+    }
+  },
+  {
+    "id": "raichu",
+    "dexNumber": 26,
+    "name": "Raichu",
+    "types": [
+      "ELECTRIC"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 90,
+      "def": 55,
+      "spa": 90,
+      "spd": 80,
+      "spe": 110
+    },
+    "moveIds": [
+      "thunder",
+      "mega-kick",
+      "iron-tail",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/26-front.gif",
+      "backAnimated": "/sprites/26-back.gif",
+      "frontStatic": "/sprites/26-front.png",
+      "backStatic": "/sprites/26-back.png"
+    }
+  },
+  {
+    "id": "sandshrew",
+    "dexNumber": 27,
+    "name": "Sandshrew",
+    "types": [
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 75,
+      "def": 85,
+      "spa": 20,
+      "spd": 30,
+      "spe": 40
+    },
+    "moveIds": [
+      "earthquake",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/27-front.gif",
+      "backAnimated": "/sprites/27-back.gif",
+      "frontStatic": "/sprites/27-front.png",
+      "backStatic": "/sprites/27-back.png"
+    }
+  },
+  {
+    "id": "sandslash",
+    "dexNumber": 28,
+    "name": "Sandslash",
+    "types": [
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 75,
+      "atk": 100,
+      "def": 110,
+      "spa": 45,
+      "spd": 55,
+      "spe": 65
+    },
+    "moveIds": [
+      "earthquake",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/28-front.gif",
+      "backAnimated": "/sprites/28-back.gif",
+      "frontStatic": "/sprites/28-front.png",
+      "backStatic": "/sprites/28-back.png"
+    }
+  },
+  {
+    "id": "nidoran-f",
+    "dexNumber": 29,
+    "name": "Nidoran♀",
+    "types": [
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 47,
+      "def": 52,
+      "spa": 40,
+      "spd": 40,
+      "spe": 41
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/29-front.gif",
+      "backAnimated": "/sprites/29-back.gif",
+      "frontStatic": "/sprites/29-front.png",
+      "backStatic": "/sprites/29-back.png"
+    }
+  },
+  {
+    "id": "nidorina",
+    "dexNumber": 30,
+    "name": "Nidorina",
+    "types": [
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 62,
+      "def": 67,
+      "spa": 55,
+      "spd": 55,
+      "spe": 56
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/30-front.gif",
+      "backAnimated": "/sprites/30-back.gif",
+      "frontStatic": "/sprites/30-front.png",
+      "backStatic": "/sprites/30-back.png"
+    }
+  },
+  {
+    "id": "nidoqueen",
+    "dexNumber": 31,
+    "name": "Nidoqueen",
+    "types": [
+      "POISON",
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 92,
+      "def": 87,
+      "spa": 75,
+      "spd": 85,
+      "spe": 76
+    },
+    "moveIds": [
+      "earthquake",
+      "sludge-bomb",
+      "mega-kick",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/31-front.gif",
+      "backAnimated": "/sprites/31-back.gif",
+      "frontStatic": "/sprites/31-front.png",
+      "backStatic": "/sprites/31-back.png"
+    }
+  },
+  {
+    "id": "nidoran-m",
+    "dexNumber": 32,
+    "name": "Nidoran♂",
+    "types": [
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 46,
+      "atk": 57,
+      "def": 40,
+      "spa": 40,
+      "spd": 40,
+      "spe": 50
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/32-front.gif",
+      "backAnimated": "/sprites/32-back.gif",
+      "frontStatic": "/sprites/32-front.png",
+      "backStatic": "/sprites/32-back.png"
+    }
+  },
+  {
+    "id": "nidorino",
+    "dexNumber": 33,
+    "name": "Nidorino",
+    "types": [
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 61,
+      "atk": 72,
+      "def": 57,
+      "spa": 55,
+      "spd": 55,
+      "spe": 65
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/33-front.gif",
+      "backAnimated": "/sprites/33-back.gif",
+      "frontStatic": "/sprites/33-front.png",
+      "backStatic": "/sprites/33-back.png"
+    }
+  },
+  {
+    "id": "nidoking",
+    "dexNumber": 34,
+    "name": "Nidoking",
+    "types": [
+      "POISON",
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 81,
+      "atk": 102,
+      "def": 77,
+      "spa": 85,
+      "spd": 75,
+      "spe": 85
+    },
+    "moveIds": [
+      "earthquake",
+      "sludge-bomb",
+      "mega-kick",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/34-front.gif",
+      "backAnimated": "/sprites/34-back.gif",
+      "frontStatic": "/sprites/34-front.png",
+      "backStatic": "/sprites/34-back.png"
+    }
+  },
+  {
+    "id": "clefairy",
+    "dexNumber": 35,
+    "name": "Clefairy",
+    "types": [
+      "FAIRY"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 45,
+      "def": 48,
+      "spa": 60,
+      "spd": 65,
+      "spe": 35
+    },
+    "moveIds": [
+      "moonblast",
+      "blizzard",
+      "thunder",
+      "sing"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/35-front.gif",
+      "backAnimated": "/sprites/35-back.gif",
+      "frontStatic": "/sprites/35-front.png",
+      "backStatic": "/sprites/35-back.png"
+    }
+  },
+  {
+    "id": "clefable",
+    "dexNumber": 36,
+    "name": "Clefable",
+    "types": [
+      "FAIRY"
+    ],
+    "baseStats": {
+      "hp": 95,
+      "atk": 70,
+      "def": 73,
+      "spa": 95,
+      "spd": 90,
+      "spe": 60
+    },
+    "moveIds": [
+      "moonblast",
+      "blizzard",
+      "thunder",
+      "sing"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/36-front.gif",
+      "backAnimated": "/sprites/36-back.gif",
+      "frontStatic": "/sprites/36-front.png",
+      "backStatic": "/sprites/36-back.png"
+    }
+  },
+  {
+    "id": "vulpix",
+    "dexNumber": 37,
+    "name": "Vulpix",
+    "types": [
+      "FIRE"
+    ],
+    "baseStats": {
+      "hp": 38,
+      "atk": 41,
+      "def": 40,
+      "spa": 50,
+      "spd": 65,
+      "spe": 65
+    },
+    "moveIds": [
+      "fire-blast",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/37-front.gif",
+      "backAnimated": "/sprites/37-back.gif",
+      "frontStatic": "/sprites/37-front.png",
+      "backStatic": "/sprites/37-back.png"
+    }
+  },
+  {
+    "id": "ninetales",
+    "dexNumber": 38,
+    "name": "Ninetales",
+    "types": [
+      "FIRE"
+    ],
+    "baseStats": {
+      "hp": 73,
+      "atk": 76,
+      "def": 75,
+      "spa": 81,
+      "spd": 100,
+      "spe": 100
+    },
+    "moveIds": [
+      "fire-blast",
+      "hyper-beam",
+      "shadow-ball",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/38-front.gif",
+      "backAnimated": "/sprites/38-back.gif",
+      "frontStatic": "/sprites/38-front.png",
+      "backStatic": "/sprites/38-back.png"
+    }
+  },
+  {
+    "id": "jigglypuff",
+    "dexNumber": 39,
+    "name": "Jigglypuff",
+    "types": [
+      "NORMAL",
+      "FAIRY"
+    ],
+    "baseStats": {
+      "hp": 115,
+      "atk": 45,
+      "def": 20,
+      "spa": 45,
+      "spd": 25,
+      "spe": 20
+    },
+    "moveIds": [
+      "mega-kick",
+      "moonblast",
+      "submission",
+      "sing"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/39-front.gif",
+      "backAnimated": "/sprites/39-back.gif",
+      "frontStatic": "/sprites/39-front.png",
+      "backStatic": "/sprites/39-back.png"
+    }
+  },
+  {
+    "id": "wigglytuff",
+    "dexNumber": 40,
+    "name": "Wigglytuff",
+    "types": [
+      "NORMAL",
+      "FAIRY"
+    ],
+    "baseStats": {
+      "hp": 140,
+      "atk": 70,
+      "def": 45,
+      "spa": 85,
+      "spd": 50,
+      "spe": 45
+    },
+    "moveIds": [
+      "hyper-beam",
+      "moonblast",
+      "blizzard",
+      "sing"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/40-front.gif",
+      "backAnimated": "/sprites/40-back.gif",
+      "frontStatic": "/sprites/40-front.png",
+      "backStatic": "/sprites/40-back.png"
+    }
+  },
+  {
+    "id": "zubat",
+    "dexNumber": 41,
+    "name": "Zubat",
+    "types": [
+      "POISON",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 45,
+      "def": 35,
+      "spa": 30,
+      "spd": 40,
+      "spe": 55
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "wing-attack",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/41-front.gif",
+      "backAnimated": "/sprites/41-back.gif",
+      "frontStatic": "/sprites/41-front.png",
+      "backStatic": "/sprites/41-back.png"
+    }
+  },
+  {
+    "id": "golbat",
+    "dexNumber": 42,
+    "name": "Golbat",
+    "types": [
+      "POISON",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 75,
+      "atk": 80,
+      "def": 70,
+      "spa": 65,
+      "spd": 75,
+      "spe": 90
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "wing-attack",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/42-front.gif",
+      "backAnimated": "/sprites/42-back.gif",
+      "frontStatic": "/sprites/42-front.png",
+      "backStatic": "/sprites/42-back.png"
+    }
+  },
+  {
+    "id": "oddish",
+    "dexNumber": 43,
+    "name": "Oddish",
+    "types": [
+      "GRASS",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 45,
+      "atk": 50,
+      "def": 55,
+      "spa": 75,
+      "spd": 65,
+      "spe": 30
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "solar-beam",
+      "moonblast",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/43-front.gif",
+      "backAnimated": "/sprites/43-back.gif",
+      "frontStatic": "/sprites/43-front.png",
+      "backStatic": "/sprites/43-back.png"
+    }
+  },
+  {
+    "id": "gloom",
+    "dexNumber": 44,
+    "name": "Gloom",
+    "types": [
+      "GRASS",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 65,
+      "def": 70,
+      "spa": 85,
+      "spd": 75,
+      "spe": 40
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "solar-beam",
+      "moonblast",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/44-front.gif",
+      "backAnimated": "/sprites/44-back.gif",
+      "frontStatic": "/sprites/44-front.png",
+      "backStatic": "/sprites/44-back.png"
+    }
+  },
+  {
+    "id": "vileplume",
+    "dexNumber": 45,
+    "name": "Vileplume",
+    "types": [
+      "GRASS",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 75,
+      "atk": 80,
+      "def": 85,
+      "spa": 110,
+      "spd": 90,
+      "spe": 50
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "solar-beam",
+      "hyper-beam",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/45-front.gif",
+      "backAnimated": "/sprites/45-back.gif",
+      "frontStatic": "/sprites/45-front.png",
+      "backStatic": "/sprites/45-back.png"
+    }
+  },
+  {
+    "id": "paras",
+    "dexNumber": 46,
+    "name": "Paras",
+    "types": [
+      "BUG",
+      "GRASS"
+    ],
+    "baseStats": {
+      "hp": 35,
+      "atk": 70,
+      "def": 55,
+      "spa": 45,
+      "spd": 55,
+      "spe": 25
+    },
+    "moveIds": [
+      "leech-life",
+      "solar-beam",
+      "double-edge",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/46-front.gif",
+      "backAnimated": "/sprites/46-back.gif",
+      "frontStatic": "/sprites/46-front.png",
+      "backStatic": "/sprites/46-back.png"
+    }
+  },
+  {
+    "id": "parasect",
+    "dexNumber": 47,
+    "name": "Parasect",
+    "types": [
+      "BUG",
+      "GRASS"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 95,
+      "def": 80,
+      "spa": 60,
+      "spd": 80,
+      "spe": 30
+    },
+    "moveIds": [
+      "leech-life",
+      "solar-beam",
+      "double-edge",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/47-front.gif",
+      "backAnimated": "/sprites/47-back.gif",
+      "frontStatic": "/sprites/47-front.png",
+      "backStatic": "/sprites/47-back.png"
+    }
+  },
+  {
+    "id": "venonat",
+    "dexNumber": 48,
+    "name": "Venonat",
+    "types": [
+      "BUG",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 55,
+      "def": 50,
+      "spa": 40,
+      "spd": 55,
+      "spe": 45
+    },
+    "moveIds": [
+      "leech-life",
+      "sludge-bomb",
+      "double-edge",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/48-front.gif",
+      "backAnimated": "/sprites/48-back.gif",
+      "frontStatic": "/sprites/48-front.png",
+      "backStatic": "/sprites/48-back.png"
+    }
+  },
+  {
+    "id": "venomoth",
+    "dexNumber": 49,
+    "name": "Venomoth",
+    "types": [
+      "BUG",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 65,
+      "def": 60,
+      "spa": 90,
+      "spd": 75,
+      "spe": 90
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "leech-life",
+      "hyper-beam",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/49-front.gif",
+      "backAnimated": "/sprites/49-back.gif",
+      "frontStatic": "/sprites/49-front.png",
+      "backStatic": "/sprites/49-back.png"
+    }
+  },
+  {
+    "id": "diglett",
+    "dexNumber": 50,
+    "name": "Diglett",
+    "types": [
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 10,
+      "atk": 55,
+      "def": 25,
+      "spa": 35,
+      "spd": 45,
+      "spe": 95
+    },
+    "moveIds": [
+      "earthquake",
+      "double-edge",
+      "rock-slide",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/50-front.gif",
+      "backAnimated": "/sprites/50-back.gif",
+      "frontStatic": "/sprites/50-front.png",
+      "backStatic": "/sprites/50-back.png"
+    }
+  },
+  {
+    "id": "dugtrio",
+    "dexNumber": 51,
+    "name": "Dugtrio",
+    "types": [
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 35,
+      "atk": 100,
+      "def": 50,
+      "spa": 50,
+      "spd": 70,
+      "spe": 120
+    },
+    "moveIds": [
+      "earthquake",
+      "double-edge",
+      "rock-slide",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/51-front.gif",
+      "backAnimated": "/sprites/51-back.gif",
+      "frontStatic": "/sprites/51-front.png",
+      "backStatic": "/sprites/51-back.png"
+    }
+  },
+  {
+    "id": "meowth",
+    "dexNumber": 52,
+    "name": "Meowth",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 45,
+      "def": 35,
+      "spa": 40,
+      "spd": 40,
+      "spe": 90
+    },
+    "moveIds": [
+      "double-edge",
+      "iron-tail",
+      "thunder",
+      "sing"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/52-front.gif",
+      "backAnimated": "/sprites/52-back.gif",
+      "frontStatic": "/sprites/52-front.png",
+      "backStatic": "/sprites/52-back.png"
+    }
+  },
+  {
+    "id": "persian",
+    "dexNumber": 53,
+    "name": "Persian",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 70,
+      "def": 60,
+      "spa": 65,
+      "spd": 65,
+      "spe": 115
+    },
+    "moveIds": [
+      "double-edge",
+      "iron-tail",
+      "thunder",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/53-front.gif",
+      "backAnimated": "/sprites/53-back.gif",
+      "frontStatic": "/sprites/53-front.png",
+      "backStatic": "/sprites/53-back.png"
+    }
+  },
+  {
+    "id": "psyduck",
+    "dexNumber": 54,
+    "name": "Psyduck",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 52,
+      "def": 48,
+      "spa": 65,
+      "spd": 50,
+      "spe": 55
+    },
+    "moveIds": [
+      "hydro-pump",
+      "blizzard",
+      "psychic",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/54-front.gif",
+      "backAnimated": "/sprites/54-back.gif",
+      "frontStatic": "/sprites/54-front.png",
+      "backStatic": "/sprites/54-back.png"
+    }
+  },
+  {
+    "id": "golduck",
+    "dexNumber": 55,
+    "name": "Golduck",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 82,
+      "def": 78,
+      "spa": 95,
+      "spd": 80,
+      "spe": 85
+    },
+    "moveIds": [
+      "hydro-pump",
+      "blizzard",
+      "hyper-beam",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/55-front.gif",
+      "backAnimated": "/sprites/55-back.gif",
+      "frontStatic": "/sprites/55-front.png",
+      "backStatic": "/sprites/55-back.png"
+    }
+  },
+  {
+    "id": "mankey",
+    "dexNumber": 56,
+    "name": "Mankey",
+    "types": [
+      "FIGHTING"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 80,
+      "def": 35,
+      "spa": 35,
+      "spd": 45,
+      "spe": 70
+    },
+    "moveIds": [
+      "submission",
+      "mega-kick",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/56-front.gif",
+      "backAnimated": "/sprites/56-back.gif",
+      "frontStatic": "/sprites/56-front.png",
+      "backStatic": "/sprites/56-back.png"
+    }
+  },
+  {
+    "id": "primeape",
+    "dexNumber": 57,
+    "name": "Primeape",
+    "types": [
+      "FIGHTING"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 105,
+      "def": 60,
+      "spa": 60,
+      "spd": 70,
+      "spe": 95
+    },
+    "moveIds": [
+      "submission",
+      "mega-kick",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/57-front.gif",
+      "backAnimated": "/sprites/57-back.gif",
+      "frontStatic": "/sprites/57-front.png",
+      "backStatic": "/sprites/57-back.png"
+    }
+  },
+  {
+    "id": "growlithe",
+    "dexNumber": 58,
+    "name": "Growlithe",
+    "types": [
+      "FIRE"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 70,
+      "def": 45,
+      "spa": 70,
+      "spd": 50,
+      "spe": 60
+    },
+    "moveIds": [
+      "fire-blast",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/58-front.gif",
+      "backAnimated": "/sprites/58-back.gif",
+      "frontStatic": "/sprites/58-front.png",
+      "backStatic": "/sprites/58-back.png"
+    }
+  },
+  {
+    "id": "arcanine",
+    "dexNumber": 59,
+    "name": "Arcanine",
+    "types": [
+      "FIRE"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 110,
+      "def": 80,
+      "spa": 100,
+      "spd": 80,
+      "spe": 95
+    },
+    "moveIds": [
+      "fire-blast",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/59-front.gif",
+      "backAnimated": "/sprites/59-back.gif",
+      "frontStatic": "/sprites/59-front.png",
+      "backStatic": "/sprites/59-back.png"
+    }
+  },
+  {
+    "id": "poliwag",
+    "dexNumber": 60,
+    "name": "Poliwag",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 50,
+      "def": 40,
+      "spa": 40,
+      "spd": 40,
+      "spe": 90
+    },
+    "moveIds": [
+      "waterfall",
+      "double-edge",
+      "blizzard",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/60-front.gif",
+      "backAnimated": "/sprites/60-back.gif",
+      "frontStatic": "/sprites/60-front.png",
+      "backStatic": "/sprites/60-back.png"
+    }
+  },
+  {
+    "id": "poliwhirl",
+    "dexNumber": 61,
+    "name": "Poliwhirl",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 65,
+      "def": 65,
+      "spa": 50,
+      "spd": 50,
+      "spe": 90
+    },
+    "moveIds": [
+      "waterfall",
+      "mega-kick",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/61-front.gif",
+      "backAnimated": "/sprites/61-back.gif",
+      "frontStatic": "/sprites/61-front.png",
+      "backStatic": "/sprites/61-back.png"
+    }
+  },
+  {
+    "id": "poliwrath",
+    "dexNumber": 62,
+    "name": "Poliwrath",
+    "types": [
+      "WATER",
+      "FIGHTING"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 95,
+      "def": 95,
+      "spa": 70,
+      "spd": 90,
+      "spe": 70
+    },
+    "moveIds": [
+      "submission",
+      "waterfall",
+      "mega-kick",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/62-front.gif",
+      "backAnimated": "/sprites/62-back.gif",
+      "frontStatic": "/sprites/62-front.png",
+      "backStatic": "/sprites/62-back.png"
+    }
+  },
+  {
+    "id": "abra",
+    "dexNumber": 63,
+    "name": "Abra",
+    "types": [
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 25,
+      "atk": 20,
+      "def": 15,
+      "spa": 105,
+      "spd": 55,
+      "spe": 90
+    },
+    "moveIds": [
+      "psychic",
+      "mega-kick",
+      "shadow-ball",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/63-front.gif",
+      "backAnimated": "/sprites/63-back.gif",
+      "frontStatic": "/sprites/63-front.png",
+      "backStatic": "/sprites/63-back.png"
+    }
+  },
+  {
+    "id": "kadabra",
+    "dexNumber": 64,
+    "name": "Kadabra",
+    "types": [
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 35,
+      "def": 30,
+      "spa": 120,
+      "spd": 70,
+      "spe": 105
+    },
+    "moveIds": [
+      "psychic",
+      "mega-kick",
+      "shadow-ball",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/64-front.gif",
+      "backAnimated": "/sprites/64-back.gif",
+      "frontStatic": "/sprites/64-front.png",
+      "backStatic": "/sprites/64-back.png"
+    }
+  },
+  {
+    "id": "alakazam",
+    "dexNumber": 65,
+    "name": "Alakazam",
+    "types": [
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 50,
+      "def": 45,
+      "spa": 135,
+      "spd": 95,
+      "spe": 120
+    },
+    "moveIds": [
+      "psychic",
+      "hyper-beam",
+      "shadow-ball",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/65-front.gif",
+      "backAnimated": "/sprites/65-back.gif",
+      "frontStatic": "/sprites/65-front.png",
+      "backStatic": "/sprites/65-back.png"
+    }
+  },
+  {
+    "id": "machop",
+    "dexNumber": 66,
+    "name": "Machop",
+    "types": [
+      "FIGHTING"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 80,
+      "def": 50,
+      "spa": 35,
+      "spd": 35,
+      "spe": 35
+    },
+    "moveIds": [
+      "submission",
+      "mega-kick",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/66-front.gif",
+      "backAnimated": "/sprites/66-back.gif",
+      "frontStatic": "/sprites/66-front.png",
+      "backStatic": "/sprites/66-back.png"
+    }
+  },
+  {
+    "id": "machoke",
+    "dexNumber": 67,
+    "name": "Machoke",
+    "types": [
+      "FIGHTING"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 100,
+      "def": 70,
+      "spa": 50,
+      "spd": 60,
+      "spe": 45
+    },
+    "moveIds": [
+      "submission",
+      "mega-kick",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/67-front.gif",
+      "backAnimated": "/sprites/67-back.gif",
+      "frontStatic": "/sprites/67-front.png",
+      "backStatic": "/sprites/67-back.png"
+    }
+  },
+  {
+    "id": "machamp",
+    "dexNumber": 68,
+    "name": "Machamp",
+    "types": [
+      "FIGHTING"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 130,
+      "def": 80,
+      "spa": 65,
+      "spd": 85,
+      "spe": 55
+    },
+    "moveIds": [
+      "submission",
+      "mega-kick",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/68-front.gif",
+      "backAnimated": "/sprites/68-back.gif",
+      "frontStatic": "/sprites/68-front.png",
+      "backStatic": "/sprites/68-back.png"
+    }
+  },
+  {
+    "id": "bellsprout",
+    "dexNumber": 69,
+    "name": "Bellsprout",
+    "types": [
+      "GRASS",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 75,
+      "def": 35,
+      "spa": 70,
+      "spd": 30,
+      "spe": 40
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "solar-beam",
+      "double-edge",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/69-front.gif",
+      "backAnimated": "/sprites/69-back.gif",
+      "frontStatic": "/sprites/69-front.png",
+      "backStatic": "/sprites/69-back.png"
+    }
+  },
+  {
+    "id": "weepinbell",
+    "dexNumber": 70,
+    "name": "Weepinbell",
+    "types": [
+      "GRASS",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 90,
+      "def": 50,
+      "spa": 85,
+      "spd": 45,
+      "spe": 55
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "solar-beam",
+      "double-edge",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/70-front.gif",
+      "backAnimated": "/sprites/70-back.gif",
+      "frontStatic": "/sprites/70-front.png",
+      "backStatic": "/sprites/70-back.png"
+    }
+  },
+  {
+    "id": "victreebel",
+    "dexNumber": 71,
+    "name": "Victreebel",
+    "types": [
+      "GRASS",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 105,
+      "def": 65,
+      "spa": 100,
+      "spd": 70,
+      "spe": 70
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "solar-beam",
+      "double-edge",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/71-front.gif",
+      "backAnimated": "/sprites/71-back.gif",
+      "frontStatic": "/sprites/71-front.png",
+      "backStatic": "/sprites/71-back.png"
+    }
+  },
+  {
+    "id": "tentacool",
+    "dexNumber": 72,
+    "name": "Tentacool",
+    "types": [
+      "WATER",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 40,
+      "def": 35,
+      "spa": 50,
+      "spd": 100,
+      "spe": 70
+    },
+    "moveIds": [
+      "hydro-pump",
+      "sludge-bomb",
+      "blizzard",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/72-front.gif",
+      "backAnimated": "/sprites/72-back.gif",
+      "frontStatic": "/sprites/72-front.png",
+      "backStatic": "/sprites/72-back.png"
+    }
+  },
+  {
+    "id": "tentacruel",
+    "dexNumber": 73,
+    "name": "Tentacruel",
+    "types": [
+      "WATER",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 70,
+      "def": 65,
+      "spa": 80,
+      "spd": 120,
+      "spe": 100
+    },
+    "moveIds": [
+      "hydro-pump",
+      "sludge-bomb",
+      "blizzard",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/73-front.gif",
+      "backAnimated": "/sprites/73-back.gif",
+      "frontStatic": "/sprites/73-front.png",
+      "backStatic": "/sprites/73-back.png"
+    }
+  },
+  {
+    "id": "geodude",
+    "dexNumber": 74,
+    "name": "Geodude",
+    "types": [
+      "ROCK",
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 80,
+      "def": 100,
+      "spa": 30,
+      "spd": 30,
+      "spe": 20
+    },
+    "moveIds": [
+      "earthquake",
+      "rock-slide",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/74-front.gif",
+      "backAnimated": "/sprites/74-back.gif",
+      "frontStatic": "/sprites/74-front.png",
+      "backStatic": "/sprites/74-back.png"
+    }
+  },
+  {
+    "id": "graveler",
+    "dexNumber": 75,
+    "name": "Graveler",
+    "types": [
+      "ROCK",
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 95,
+      "def": 115,
+      "spa": 45,
+      "spd": 45,
+      "spe": 35
+    },
+    "moveIds": [
+      "earthquake",
+      "rock-slide",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/75-front.gif",
+      "backAnimated": "/sprites/75-back.gif",
+      "frontStatic": "/sprites/75-front.png",
+      "backStatic": "/sprites/75-back.png"
+    }
+  },
+  {
+    "id": "golem",
+    "dexNumber": 76,
+    "name": "Golem",
+    "types": [
+      "ROCK",
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 120,
+      "def": 130,
+      "spa": 55,
+      "spd": 65,
+      "spe": 45
+    },
+    "moveIds": [
+      "earthquake",
+      "rock-slide",
+      "mega-kick",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/76-front.gif",
+      "backAnimated": "/sprites/76-back.gif",
+      "frontStatic": "/sprites/76-front.png",
+      "backStatic": "/sprites/76-back.png"
+    }
+  },
+  {
+    "id": "ponyta",
+    "dexNumber": 77,
+    "name": "Ponyta",
+    "types": [
+      "FIRE"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 85,
+      "def": 55,
+      "spa": 65,
+      "spd": 65,
+      "spe": 90
+    },
+    "moveIds": [
+      "fire-blast",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/77-front.gif",
+      "backAnimated": "/sprites/77-back.gif",
+      "frontStatic": "/sprites/77-front.png",
+      "backStatic": "/sprites/77-back.png"
+    }
+  },
+  {
+    "id": "rapidash",
+    "dexNumber": 78,
+    "name": "Rapidash",
+    "types": [
+      "FIRE"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 100,
+      "def": 70,
+      "spa": 80,
+      "spd": 80,
+      "spe": 105
+    },
+    "moveIds": [
+      "fire-blast",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/78-front.gif",
+      "backAnimated": "/sprites/78-back.gif",
+      "frontStatic": "/sprites/78-front.png",
+      "backStatic": "/sprites/78-back.png"
+    }
+  },
+  {
+    "id": "slowpoke",
+    "dexNumber": 79,
+    "name": "Slowpoke",
+    "types": [
+      "WATER",
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 65,
+      "def": 65,
+      "spa": 40,
+      "spd": 40,
+      "spe": 15
+    },
+    "moveIds": [
+      "waterfall",
+      "psychic",
+      "double-edge",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/79-front.gif",
+      "backAnimated": "/sprites/79-back.gif",
+      "frontStatic": "/sprites/79-front.png",
+      "backStatic": "/sprites/79-back.png"
+    }
+  },
+  {
+    "id": "slowbro",
+    "dexNumber": 80,
+    "name": "Slowbro",
+    "types": [
+      "WATER",
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 95,
+      "atk": 75,
+      "def": 110,
+      "spa": 100,
+      "spd": 80,
+      "spe": 30
+    },
+    "moveIds": [
+      "hydro-pump",
+      "psychic",
+      "blizzard",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/80-front.gif",
+      "backAnimated": "/sprites/80-back.gif",
+      "frontStatic": "/sprites/80-front.png",
+      "backStatic": "/sprites/80-back.png"
+    }
+  },
+  {
+    "id": "magnemite",
+    "dexNumber": 81,
+    "name": "Magnemite",
+    "types": [
+      "ELECTRIC",
+      "STEEL"
+    ],
+    "baseStats": {
+      "hp": 25,
+      "atk": 35,
+      "def": 70,
+      "spa": 95,
+      "spd": 55,
+      "spe": 45
+    },
+    "moveIds": [
+      "thunder",
+      "flash-cannon",
+      "double-edge",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/81-front.gif",
+      "backAnimated": "/sprites/81-back.gif",
+      "frontStatic": "/sprites/81-front.png",
+      "backStatic": "/sprites/81-back.png"
+    }
+  },
+  {
+    "id": "magneton",
+    "dexNumber": 82,
+    "name": "Magneton",
+    "types": [
+      "ELECTRIC",
+      "STEEL"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 60,
+      "def": 95,
+      "spa": 120,
+      "spd": 70,
+      "spe": 70
+    },
+    "moveIds": [
+      "thunder",
+      "flash-cannon",
+      "hyper-beam",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/82-front.gif",
+      "backAnimated": "/sprites/82-back.gif",
+      "frontStatic": "/sprites/82-front.png",
+      "backStatic": "/sprites/82-back.png"
+    }
+  },
+  {
+    "id": "farfetchd",
+    "dexNumber": 83,
+    "name": "Farfetch'd",
+    "types": [
+      "NORMAL",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 52,
+      "atk": 90,
+      "def": 55,
+      "spa": 58,
+      "spd": 62,
+      "spe": 60
+    },
+    "moveIds": [
+      "double-edge",
+      "aerial-ace",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/83-front.gif",
+      "backAnimated": "/sprites/83-back.gif",
+      "frontStatic": "/sprites/83-front.png",
+      "backStatic": "/sprites/83-back.png"
+    }
+  },
+  {
+    "id": "doduo",
+    "dexNumber": 84,
+    "name": "Doduo",
+    "types": [
+      "NORMAL",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 35,
+      "atk": 85,
+      "def": 45,
+      "spa": 35,
+      "spd": 35,
+      "spe": 75
+    },
+    "moveIds": [
+      "double-edge",
+      "drill-peck",
+      "mud-slap",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/84-front.gif",
+      "backAnimated": "/sprites/84-back.gif",
+      "frontStatic": "/sprites/84-front.png",
+      "backStatic": "/sprites/84-back.png"
+    }
+  },
+  {
+    "id": "dodrio",
+    "dexNumber": 85,
+    "name": "Dodrio",
+    "types": [
+      "NORMAL",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 110,
+      "def": 70,
+      "spa": 60,
+      "spd": 60,
+      "spe": 110
+    },
+    "moveIds": [
+      "double-edge",
+      "drill-peck",
+      "mud-slap",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/85-front.gif",
+      "backAnimated": "/sprites/85-back.gif",
+      "frontStatic": "/sprites/85-front.png",
+      "backStatic": "/sprites/85-back.png"
+    }
+  },
+  {
+    "id": "seel",
+    "dexNumber": 86,
+    "name": "Seel",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 45,
+      "def": 55,
+      "spa": 45,
+      "spd": 70,
+      "spe": 45
+    },
+    "moveIds": [
+      "waterfall",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/86-front.gif",
+      "backAnimated": "/sprites/86-back.gif",
+      "frontStatic": "/sprites/86-front.png",
+      "backStatic": "/sprites/86-back.png"
+    }
+  },
+  {
+    "id": "dewgong",
+    "dexNumber": 87,
+    "name": "Dewgong",
+    "types": [
+      "WATER",
+      "ICE"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 70,
+      "def": 80,
+      "spa": 70,
+      "spd": 95,
+      "spe": 70
+    },
+    "moveIds": [
+      "waterfall",
+      "blizzard",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/87-front.gif",
+      "backAnimated": "/sprites/87-back.gif",
+      "frontStatic": "/sprites/87-front.png",
+      "backStatic": "/sprites/87-back.png"
+    }
+  },
+  {
+    "id": "grimer",
+    "dexNumber": 88,
+    "name": "Grimer",
+    "types": [
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 80,
+      "def": 50,
+      "spa": 40,
+      "spd": 50,
+      "spe": 25
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "take-down",
+      "thunder",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/88-front.gif",
+      "backAnimated": "/sprites/88-back.gif",
+      "frontStatic": "/sprites/88-front.png",
+      "backStatic": "/sprites/88-back.png"
+    }
+  },
+  {
+    "id": "muk",
+    "dexNumber": 89,
+    "name": "Muk",
+    "types": [
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 105,
+      "atk": 105,
+      "def": 75,
+      "spa": 65,
+      "spd": 100,
+      "spe": 50
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "take-down",
+      "thunder",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/89-front.gif",
+      "backAnimated": "/sprites/89-back.gif",
+      "frontStatic": "/sprites/89-front.png",
+      "backStatic": "/sprites/89-back.png"
+    }
+  },
+  {
+    "id": "shellder",
+    "dexNumber": 90,
+    "name": "Shellder",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 30,
+      "atk": 65,
+      "def": 100,
+      "spa": 45,
+      "spd": 25,
+      "spe": 40
+    },
+    "moveIds": [
+      "waterfall",
+      "double-edge",
+      "blizzard",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/90-front.gif",
+      "backAnimated": "/sprites/90-back.gif",
+      "frontStatic": "/sprites/90-front.png",
+      "backStatic": "/sprites/90-back.png"
+    }
+  },
+  {
+    "id": "cloyster",
+    "dexNumber": 91,
+    "name": "Cloyster",
+    "types": [
+      "WATER",
+      "ICE"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 95,
+      "def": 180,
+      "spa": 85,
+      "spd": 45,
+      "spe": 70
+    },
+    "moveIds": [
+      "waterfall",
+      "blizzard",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/91-front.gif",
+      "backAnimated": "/sprites/91-back.gif",
+      "frontStatic": "/sprites/91-front.png",
+      "backStatic": "/sprites/91-back.png"
+    }
+  },
+  {
+    "id": "gastly",
+    "dexNumber": 92,
+    "name": "Gastly",
+    "types": [
+      "GHOST",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 30,
+      "atk": 35,
+      "def": 30,
+      "spa": 100,
+      "spd": 35,
+      "spe": 80
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "shadow-ball",
+      "thunder",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/92-front.gif",
+      "backAnimated": "/sprites/92-back.gif",
+      "frontStatic": "/sprites/92-front.png",
+      "backStatic": "/sprites/92-back.png"
+    }
+  },
+  {
+    "id": "haunter",
+    "dexNumber": 93,
+    "name": "Haunter",
+    "types": [
+      "GHOST",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 45,
+      "atk": 50,
+      "def": 45,
+      "spa": 115,
+      "spd": 55,
+      "spe": 95
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "shadow-ball",
+      "thunder",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/93-front.gif",
+      "backAnimated": "/sprites/93-back.gif",
+      "frontStatic": "/sprites/93-front.png",
+      "backStatic": "/sprites/93-back.png"
+    }
+  },
+  {
+    "id": "gengar",
+    "dexNumber": 94,
+    "name": "Gengar",
+    "types": [
+      "GHOST",
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 65,
+      "def": 60,
+      "spa": 130,
+      "spd": 75,
+      "spe": 110
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "shadow-ball",
+      "thunder",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/94-front.gif",
+      "backAnimated": "/sprites/94-back.gif",
+      "frontStatic": "/sprites/94-front.png",
+      "backStatic": "/sprites/94-back.png"
+    }
+  },
+  {
+    "id": "onix",
+    "dexNumber": 95,
+    "name": "Onix",
+    "types": [
+      "ROCK",
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 35,
+      "atk": 45,
+      "def": 160,
+      "spa": 30,
+      "spd": 45,
+      "spe": 70
+    },
+    "moveIds": [
+      "earthquake",
+      "rock-slide",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/95-front.gif",
+      "backAnimated": "/sprites/95-back.gif",
+      "frontStatic": "/sprites/95-front.png",
+      "backStatic": "/sprites/95-back.png"
+    }
+  },
+  {
+    "id": "drowzee",
+    "dexNumber": 96,
+    "name": "Drowzee",
+    "types": [
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 48,
+      "def": 45,
+      "spa": 43,
+      "spd": 90,
+      "spe": 42
+    },
+    "moveIds": [
+      "psychic",
+      "mega-kick",
+      "submission",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/96-front.gif",
+      "backAnimated": "/sprites/96-back.gif",
+      "frontStatic": "/sprites/96-front.png",
+      "backStatic": "/sprites/96-back.png"
+    }
+  },
+  {
+    "id": "hypno",
+    "dexNumber": 97,
+    "name": "Hypno",
+    "types": [
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 85,
+      "atk": 73,
+      "def": 70,
+      "spa": 73,
+      "spd": 115,
+      "spe": 67
+    },
+    "moveIds": [
+      "psychic",
+      "mega-kick",
+      "submission",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/97-front.gif",
+      "backAnimated": "/sprites/97-back.gif",
+      "frontStatic": "/sprites/97-front.png",
+      "backStatic": "/sprites/97-back.png"
+    }
+  },
+  {
+    "id": "krabby",
+    "dexNumber": 98,
+    "name": "Krabby",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 30,
+      "atk": 105,
+      "def": 90,
+      "spa": 25,
+      "spd": 25,
+      "spe": 50
+    },
+    "moveIds": [
+      "crabhammer",
+      "double-edge",
+      "x-scissor",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/98-front.gif",
+      "backAnimated": "/sprites/98-back.gif",
+      "frontStatic": "/sprites/98-front.png",
+      "backStatic": "/sprites/98-back.png"
+    }
+  },
+  {
+    "id": "kingler",
+    "dexNumber": 99,
+    "name": "Kingler",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 130,
+      "def": 115,
+      "spa": 50,
+      "spd": 50,
+      "spe": 75
+    },
+    "moveIds": [
+      "crabhammer",
+      "double-edge",
+      "x-scissor",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/99-front.gif",
+      "backAnimated": "/sprites/99-back.gif",
+      "frontStatic": "/sprites/99-front.png",
+      "backStatic": "/sprites/99-back.png"
+    }
+  },
+  {
+    "id": "voltorb",
+    "dexNumber": 100,
+    "name": "Voltorb",
+    "types": [
+      "ELECTRIC"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 30,
+      "def": 50,
+      "spa": 55,
+      "spd": 55,
+      "spe": 100
+    },
+    "moveIds": [
+      "thunder",
+      "double-edge",
+      "thunder-wave",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/100-front.gif",
+      "backAnimated": "/sprites/100-back.gif",
+      "frontStatic": "/sprites/100-front.png",
+      "backStatic": "/sprites/100-back.png"
+    }
+  },
+  {
+    "id": "electrode",
+    "dexNumber": 101,
+    "name": "Electrode",
+    "types": [
+      "ELECTRIC"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 50,
+      "def": 70,
+      "spa": 80,
+      "spd": 80,
+      "spe": 150
+    },
+    "moveIds": [
+      "thunder",
+      "hyper-beam",
+      "thunder-wave",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/101-front.gif",
+      "backAnimated": "/sprites/101-back.gif",
+      "frontStatic": "/sprites/101-front.png",
+      "backStatic": "/sprites/101-back.png"
+    }
+  },
+  {
+    "id": "exeggcute",
+    "dexNumber": 102,
+    "name": "Exeggcute",
+    "types": [
+      "GRASS",
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 40,
+      "def": 80,
+      "spa": 60,
+      "spd": 45,
+      "spe": 40
+    },
+    "moveIds": [
+      "psychic",
+      "solar-beam",
+      "sludge-bomb",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/102-front.gif",
+      "backAnimated": "/sprites/102-back.gif",
+      "frontStatic": "/sprites/102-front.png",
+      "backStatic": "/sprites/102-back.png"
+    }
+  },
+  {
+    "id": "exeggutor",
+    "dexNumber": 103,
+    "name": "Exeggutor",
+    "types": [
+      "GRASS",
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 95,
+      "atk": 95,
+      "def": 85,
+      "spa": 125,
+      "spd": 75,
+      "spe": 55
+    },
+    "moveIds": [
+      "psychic",
+      "solar-beam",
+      "hyper-beam",
+      "stun-spore"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/103-front.gif",
+      "backAnimated": "/sprites/103-back.gif",
+      "frontStatic": "/sprites/103-front.png",
+      "backStatic": "/sprites/103-back.png"
+    }
+  },
+  {
+    "id": "cubone",
+    "dexNumber": 104,
+    "name": "Cubone",
+    "types": [
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 50,
+      "def": 95,
+      "spa": 40,
+      "spd": 50,
+      "spe": 35
+    },
+    "moveIds": [
+      "earthquake",
+      "mega-kick",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/104-front.gif",
+      "backAnimated": "/sprites/104-back.gif",
+      "frontStatic": "/sprites/104-front.png",
+      "backStatic": "/sprites/104-back.png"
+    }
+  },
+  {
+    "id": "marowak",
+    "dexNumber": 105,
+    "name": "Marowak",
+    "types": [
+      "GROUND"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 80,
+      "def": 110,
+      "spa": 50,
+      "spd": 80,
+      "spe": 45
+    },
+    "moveIds": [
+      "earthquake",
+      "mega-kick",
+      "iron-tail",
+      "sing"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/105-front.gif",
+      "backAnimated": "/sprites/105-back.gif",
+      "frontStatic": "/sprites/105-front.png",
+      "backStatic": "/sprites/105-back.png"
+    }
+  },
+  {
+    "id": "hitmonlee",
+    "dexNumber": 106,
+    "name": "Hitmonlee",
+    "types": [
+      "FIGHTING"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 120,
+      "def": 53,
+      "spa": 35,
+      "spd": 110,
+      "spe": 87
+    },
+    "moveIds": [
+      "high-jump-kick",
+      "mega-kick",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/106-front.gif",
+      "backAnimated": "/sprites/106-back.gif",
+      "frontStatic": "/sprites/106-front.png",
+      "backStatic": "/sprites/106-back.png"
+    }
+  },
+  {
+    "id": "hitmonchan",
+    "dexNumber": 107,
+    "name": "Hitmonchan",
+    "types": [
+      "FIGHTING"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 105,
+      "def": 79,
+      "spa": 35,
+      "spd": 110,
+      "spe": 76
+    },
+    "moveIds": [
+      "submission",
+      "mega-kick",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/107-front.gif",
+      "backAnimated": "/sprites/107-back.gif",
+      "frontStatic": "/sprites/107-front.png",
+      "backStatic": "/sprites/107-back.png"
+    }
+  },
+  {
+    "id": "lickitung",
+    "dexNumber": 108,
+    "name": "Lickitung",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 55,
+      "def": 75,
+      "spa": 60,
+      "spd": 75,
+      "spe": 30
+    },
+    "moveIds": [
+      "hyper-beam",
+      "hydro-pump",
+      "blizzard",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/108-front.gif",
+      "backAnimated": "/sprites/108-back.gif",
+      "frontStatic": "/sprites/108-front.png",
+      "backStatic": "/sprites/108-back.png"
+    }
+  },
+  {
+    "id": "koffing",
+    "dexNumber": 109,
+    "name": "Koffing",
+    "types": [
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 65,
+      "def": 95,
+      "spa": 60,
+      "spd": 45,
+      "spe": 35
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "take-down",
+      "thunder",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/109-front.gif",
+      "backAnimated": "/sprites/109-back.gif",
+      "frontStatic": "/sprites/109-front.png",
+      "backStatic": "/sprites/109-back.png"
+    }
+  },
+  {
+    "id": "weezing",
+    "dexNumber": 110,
+    "name": "Weezing",
+    "types": [
+      "POISON"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 90,
+      "def": 120,
+      "spa": 85,
+      "spd": 70,
+      "spe": 60
+    },
+    "moveIds": [
+      "sludge-bomb",
+      "take-down",
+      "thunder",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/110-front.gif",
+      "backAnimated": "/sprites/110-back.gif",
+      "frontStatic": "/sprites/110-front.png",
+      "backStatic": "/sprites/110-back.png"
+    }
+  },
+  {
+    "id": "rhyhorn",
+    "dexNumber": 111,
+    "name": "Rhyhorn",
+    "types": [
+      "GROUND",
+      "ROCK"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 85,
+      "def": 95,
+      "spa": 30,
+      "spd": 30,
+      "spe": 25
+    },
+    "moveIds": [
+      "earthquake",
+      "rock-slide",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/111-front.gif",
+      "backAnimated": "/sprites/111-back.gif",
+      "frontStatic": "/sprites/111-front.png",
+      "backStatic": "/sprites/111-back.png"
+    }
+  },
+  {
+    "id": "rhydon",
+    "dexNumber": 112,
+    "name": "Rhydon",
+    "types": [
+      "GROUND",
+      "ROCK"
+    ],
+    "baseStats": {
+      "hp": 105,
+      "atk": 130,
+      "def": 120,
+      "spa": 45,
+      "spd": 45,
+      "spe": 40
+    },
+    "moveIds": [
+      "earthquake",
+      "rock-slide",
+      "mega-kick",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/112-front.gif",
+      "backAnimated": "/sprites/112-back.gif",
+      "frontStatic": "/sprites/112-front.png",
+      "backStatic": "/sprites/112-back.png"
+    }
+  },
+  {
+    "id": "chansey",
+    "dexNumber": 113,
+    "name": "Chansey",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 250,
+      "atk": 5,
+      "def": 5,
+      "spa": 35,
+      "spd": 105,
+      "spe": 50
+    },
+    "moveIds": [
+      "hyper-beam",
+      "blizzard",
+      "thunder",
+      "sing"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/113-front.gif",
+      "backAnimated": "/sprites/113-back.gif",
+      "frontStatic": "/sprites/113-front.png",
+      "backStatic": "/sprites/113-back.png"
+    }
+  },
+  {
+    "id": "tangela",
+    "dexNumber": 114,
+    "name": "Tangela",
+    "types": [
+      "GRASS"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 55,
+      "def": 115,
+      "spa": 100,
+      "spd": 40,
+      "spe": 60
+    },
+    "moveIds": [
+      "solar-beam",
+      "hyper-beam",
+      "sludge-bomb",
+      "poison-powder"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/114-front.gif",
+      "backAnimated": "/sprites/114-back.gif",
+      "frontStatic": "/sprites/114-front.png",
+      "backStatic": "/sprites/114-back.png"
+    }
+  },
+  {
+    "id": "kangaskhan",
+    "dexNumber": 115,
+    "name": "Kangaskhan",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 105,
+      "atk": 95,
+      "def": 80,
+      "spa": 40,
+      "spd": 80,
+      "spe": 90
+    },
+    "moveIds": [
+      "mega-kick",
+      "earthquake",
+      "iron-tail",
+      "sing"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/115-front.gif",
+      "backAnimated": "/sprites/115-back.gif",
+      "frontStatic": "/sprites/115-front.png",
+      "backStatic": "/sprites/115-back.png"
+    }
+  },
+  {
+    "id": "horsea",
+    "dexNumber": 116,
+    "name": "Horsea",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 30,
+      "atk": 40,
+      "def": 70,
+      "spa": 70,
+      "spd": 25,
+      "spe": 60
+    },
+    "moveIds": [
+      "hydro-pump",
+      "blizzard",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/116-front.gif",
+      "backAnimated": "/sprites/116-back.gif",
+      "frontStatic": "/sprites/116-front.png",
+      "backStatic": "/sprites/116-back.png"
+    }
+  },
+  {
+    "id": "seadra",
+    "dexNumber": 117,
+    "name": "Seadra",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 65,
+      "def": 95,
+      "spa": 95,
+      "spd": 45,
+      "spe": 85
+    },
+    "moveIds": [
+      "hydro-pump",
+      "blizzard",
+      "hyper-beam",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/117-front.gif",
+      "backAnimated": "/sprites/117-back.gif",
+      "frontStatic": "/sprites/117-front.png",
+      "backStatic": "/sprites/117-back.png"
+    }
+  },
+  {
+    "id": "goldeen",
+    "dexNumber": 118,
+    "name": "Goldeen",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 45,
+      "atk": 67,
+      "def": 60,
+      "spa": 35,
+      "spd": 50,
+      "spe": 63
+    },
+    "moveIds": [
+      "waterfall",
+      "double-edge",
+      "blizzard",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/118-front.gif",
+      "backAnimated": "/sprites/118-back.gif",
+      "frontStatic": "/sprites/118-front.png",
+      "backStatic": "/sprites/118-back.png"
+    }
+  },
+  {
+    "id": "seaking",
+    "dexNumber": 119,
+    "name": "Seaking",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 92,
+      "def": 65,
+      "spa": 65,
+      "spd": 80,
+      "spe": 68
+    },
+    "moveIds": [
+      "waterfall",
+      "double-edge",
+      "blizzard",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/119-front.gif",
+      "backAnimated": "/sprites/119-back.gif",
+      "frontStatic": "/sprites/119-front.png",
+      "backStatic": "/sprites/119-back.png"
+    }
+  },
+  {
+    "id": "staryu",
+    "dexNumber": 120,
+    "name": "Staryu",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 30,
+      "atk": 45,
+      "def": 55,
+      "spa": 70,
+      "spd": 55,
+      "spe": 85
+    },
+    "moveIds": [
+      "hydro-pump",
+      "blizzard",
+      "thunder",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/120-front.gif",
+      "backAnimated": "/sprites/120-back.gif",
+      "frontStatic": "/sprites/120-front.png",
+      "backStatic": "/sprites/120-back.png"
+    }
+  },
+  {
+    "id": "starmie",
+    "dexNumber": 121,
+    "name": "Starmie",
+    "types": [
+      "WATER",
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 75,
+      "def": 85,
+      "spa": 100,
+      "spd": 85,
+      "spe": 115
+    },
+    "moveIds": [
+      "hydro-pump",
+      "psychic",
+      "blizzard",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/121-front.gif",
+      "backAnimated": "/sprites/121-back.gif",
+      "frontStatic": "/sprites/121-front.png",
+      "backStatic": "/sprites/121-back.png"
+    }
+  },
+  {
+    "id": "mr-mime",
+    "dexNumber": 122,
+    "name": "Mr. Mime",
+    "types": [
+      "PSYCHIC",
+      "FAIRY"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 45,
+      "def": 65,
+      "spa": 100,
+      "spd": 120,
+      "spe": 90
+    },
+    "moveIds": [
+      "psychic",
+      "dazzling-gleam",
+      "thunder",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/122-front.gif",
+      "backAnimated": "/sprites/122-back.gif",
+      "frontStatic": "/sprites/122-front.png",
+      "backStatic": "/sprites/122-back.png"
+    }
+  },
+  {
+    "id": "scyther",
+    "dexNumber": 123,
+    "name": "Scyther",
+    "types": [
+      "BUG",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 110,
+      "def": 80,
+      "spa": 55,
+      "spd": 80,
+      "spe": 105
+    },
+    "moveIds": [
+      "x-scissor",
+      "wing-attack",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/123-front.gif",
+      "backAnimated": "/sprites/123-back.gif",
+      "frontStatic": "/sprites/123-front.png",
+      "backStatic": "/sprites/123-back.png"
+    }
+  },
+  {
+    "id": "jynx",
+    "dexNumber": 124,
+    "name": "Jynx",
+    "types": [
+      "ICE",
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 50,
+      "def": 35,
+      "spa": 115,
+      "spd": 95,
+      "spe": 95
+    },
+    "moveIds": [
+      "blizzard",
+      "psychic",
+      "hyper-beam",
+      "sing"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/124-front.gif",
+      "backAnimated": "/sprites/124-back.gif",
+      "frontStatic": "/sprites/124-front.png",
+      "backStatic": "/sprites/124-back.png"
+    }
+  },
+  {
+    "id": "electabuzz",
+    "dexNumber": 125,
+    "name": "Electabuzz",
+    "types": [
+      "ELECTRIC"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 83,
+      "def": 57,
+      "spa": 95,
+      "spd": 85,
+      "spe": 105
+    },
+    "moveIds": [
+      "thunder",
+      "hyper-beam",
+      "psychic",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/125-front.gif",
+      "backAnimated": "/sprites/125-back.gif",
+      "frontStatic": "/sprites/125-front.png",
+      "backStatic": "/sprites/125-back.png"
+    }
+  },
+  {
+    "id": "magmar",
+    "dexNumber": 126,
+    "name": "Magmar",
+    "types": [
+      "FIRE"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 95,
+      "def": 57,
+      "spa": 100,
+      "spd": 85,
+      "spe": 93
+    },
+    "moveIds": [
+      "fire-blast",
+      "hyper-beam",
+      "psychic",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/126-front.gif",
+      "backAnimated": "/sprites/126-back.gif",
+      "frontStatic": "/sprites/126-front.png",
+      "backStatic": "/sprites/126-back.png"
+    }
+  },
+  {
+    "id": "pinsir",
+    "dexNumber": 127,
+    "name": "Pinsir",
+    "types": [
+      "BUG"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 125,
+      "def": 100,
+      "spa": 55,
+      "spd": 70,
+      "spe": 85
+    },
+    "moveIds": [
+      "x-scissor",
+      "double-edge",
+      "earthquake",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/127-front.gif",
+      "backAnimated": "/sprites/127-back.gif",
+      "frontStatic": "/sprites/127-front.png",
+      "backStatic": "/sprites/127-back.png"
+    }
+  },
+  {
+    "id": "tauros",
+    "dexNumber": 128,
+    "name": "Tauros",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 75,
+      "atk": 100,
+      "def": 95,
+      "spa": 40,
+      "spd": 70,
+      "spe": 110
+    },
+    "moveIds": [
+      "double-edge",
+      "earthquake",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/128-front.gif",
+      "backAnimated": "/sprites/128-back.gif",
+      "frontStatic": "/sprites/128-front.png",
+      "backStatic": "/sprites/128-back.png"
+    }
+  },
+  {
+    "id": "magikarp",
+    "dexNumber": 129,
+    "name": "Magikarp",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 20,
+      "atk": 10,
+      "def": 55,
+      "spa": 15,
+      "spd": 20,
+      "spe": 80
+    },
+    "moveIds": [
+      "hydro-pump",
+      "tackle",
+      "quick-attack",
+      "headbutt"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/129-front.gif",
+      "backAnimated": "/sprites/129-back.gif",
+      "frontStatic": "/sprites/129-front.png",
+      "backStatic": "/sprites/129-back.png"
+    }
+  },
+  {
+    "id": "gyarados",
+    "dexNumber": 130,
+    "name": "Gyarados",
+    "types": [
+      "WATER",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 95,
+      "atk": 125,
+      "def": 79,
+      "spa": 60,
+      "spd": 100,
+      "spe": 81
+    },
+    "moveIds": [
+      "waterfall",
+      "double-edge",
+      "earthquake",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/130-front.gif",
+      "backAnimated": "/sprites/130-back.gif",
+      "frontStatic": "/sprites/130-front.png",
+      "backStatic": "/sprites/130-back.png"
+    }
+  },
+  {
+    "id": "lapras",
+    "dexNumber": 131,
+    "name": "Lapras",
+    "types": [
+      "WATER",
+      "ICE"
+    ],
+    "baseStats": {
+      "hp": 130,
+      "atk": 85,
+      "def": 80,
+      "spa": 85,
+      "spd": 95,
+      "spe": 60
+    },
+    "moveIds": [
+      "waterfall",
+      "blizzard",
+      "double-edge",
+      "sing"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/131-front.gif",
+      "backAnimated": "/sprites/131-back.gif",
+      "frontStatic": "/sprites/131-front.png",
+      "backStatic": "/sprites/131-back.png"
+    }
+  },
+  {
+    "id": "ditto",
+    "dexNumber": 132,
+    "name": "Ditto",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 48,
+      "atk": 48,
+      "def": 48,
+      "spa": 48,
+      "spd": 48,
+      "spe": 48
+    },
+    "moveIds": [
+      "tackle",
+      "quick-attack",
+      "headbutt",
+      "harden"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/132-front.gif",
+      "backAnimated": "/sprites/132-back.gif",
+      "frontStatic": "/sprites/132-front.png",
+      "backStatic": "/sprites/132-back.png"
+    }
+  },
+  {
+    "id": "eevee",
+    "dexNumber": 133,
+    "name": "Eevee",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 55,
+      "def": 50,
+      "spa": 45,
+      "spd": 65,
+      "spe": 55
+    },
+    "moveIds": [
+      "double-edge",
+      "iron-tail",
+      "bite",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/133-front.gif",
+      "backAnimated": "/sprites/133-back.gif",
+      "frontStatic": "/sprites/133-front.png",
+      "backStatic": "/sprites/133-back.png"
+    }
+  },
+  {
+    "id": "vaporeon",
+    "dexNumber": 134,
+    "name": "Vaporeon",
+    "types": [
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 130,
+      "atk": 65,
+      "def": 60,
+      "spa": 110,
+      "spd": 95,
+      "spe": 65
+    },
+    "moveIds": [
+      "hydro-pump",
+      "blizzard",
+      "hyper-beam",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/134-front.gif",
+      "backAnimated": "/sprites/134-back.gif",
+      "frontStatic": "/sprites/134-front.png",
+      "backStatic": "/sprites/134-back.png"
+    }
+  },
+  {
+    "id": "jolteon",
+    "dexNumber": 135,
+    "name": "Jolteon",
+    "types": [
+      "ELECTRIC"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 65,
+      "def": 60,
+      "spa": 110,
+      "spd": 95,
+      "spe": 130
+    },
+    "moveIds": [
+      "thunder",
+      "hyper-beam",
+      "shadow-ball",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/135-front.gif",
+      "backAnimated": "/sprites/135-back.gif",
+      "frontStatic": "/sprites/135-front.png",
+      "backStatic": "/sprites/135-back.png"
+    }
+  },
+  {
+    "id": "flareon",
+    "dexNumber": 136,
+    "name": "Flareon",
+    "types": [
+      "FIRE"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 130,
+      "def": 60,
+      "spa": 95,
+      "spd": 110,
+      "spe": 65
+    },
+    "moveIds": [
+      "fire-blast",
+      "double-edge",
+      "iron-tail",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/136-front.gif",
+      "backAnimated": "/sprites/136-back.gif",
+      "frontStatic": "/sprites/136-front.png",
+      "backStatic": "/sprites/136-back.png"
+    }
+  },
+  {
+    "id": "porygon",
+    "dexNumber": 137,
+    "name": "Porygon",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 60,
+      "def": 70,
+      "spa": 85,
+      "spd": 75,
+      "spe": 40
+    },
+    "moveIds": [
+      "hyper-beam",
+      "blizzard",
+      "thunder",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/137-front.gif",
+      "backAnimated": "/sprites/137-back.gif",
+      "frontStatic": "/sprites/137-front.png",
+      "backStatic": "/sprites/137-back.png"
+    }
+  },
+  {
+    "id": "omanyte",
+    "dexNumber": 138,
+    "name": "Omanyte",
+    "types": [
+      "ROCK",
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 35,
+      "atk": 40,
+      "def": 100,
+      "spa": 90,
+      "spd": 55,
+      "spe": 35
+    },
+    "moveIds": [
+      "hydro-pump",
+      "rock-slide",
+      "blizzard",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/138-front.gif",
+      "backAnimated": "/sprites/138-back.gif",
+      "frontStatic": "/sprites/138-front.png",
+      "backStatic": "/sprites/138-back.png"
+    }
+  },
+  {
+    "id": "omastar",
+    "dexNumber": 139,
+    "name": "Omastar",
+    "types": [
+      "ROCK",
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 60,
+      "def": 125,
+      "spa": 115,
+      "spd": 70,
+      "spe": 55
+    },
+    "moveIds": [
+      "hydro-pump",
+      "rock-slide",
+      "blizzard",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/139-front.gif",
+      "backAnimated": "/sprites/139-back.gif",
+      "frontStatic": "/sprites/139-front.png",
+      "backStatic": "/sprites/139-back.png"
+    }
+  },
+  {
+    "id": "kabuto",
+    "dexNumber": 140,
+    "name": "Kabuto",
+    "types": [
+      "ROCK",
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 30,
+      "atk": 80,
+      "def": 90,
+      "spa": 55,
+      "spd": 45,
+      "spe": 55
+    },
+    "moveIds": [
+      "waterfall",
+      "rock-slide",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/140-front.gif",
+      "backAnimated": "/sprites/140-back.gif",
+      "frontStatic": "/sprites/140-front.png",
+      "backStatic": "/sprites/140-back.png"
+    }
+  },
+  {
+    "id": "kabutops",
+    "dexNumber": 141,
+    "name": "Kabutops",
+    "types": [
+      "ROCK",
+      "WATER"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 115,
+      "def": 105,
+      "spa": 65,
+      "spd": 70,
+      "spe": 80
+    },
+    "moveIds": [
+      "waterfall",
+      "rock-slide",
+      "mega-kick",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/141-front.gif",
+      "backAnimated": "/sprites/141-back.gif",
+      "frontStatic": "/sprites/141-front.png",
+      "backStatic": "/sprites/141-back.png"
+    }
+  },
+  {
+    "id": "aerodactyl",
+    "dexNumber": 142,
+    "name": "Aerodactyl",
+    "types": [
+      "ROCK",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 105,
+      "def": 65,
+      "spa": 60,
+      "spd": 75,
+      "spe": 130
+    },
+    "moveIds": [
+      "rock-slide",
+      "wing-attack",
+      "double-edge",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/142-front.gif",
+      "backAnimated": "/sprites/142-back.gif",
+      "frontStatic": "/sprites/142-front.png",
+      "backStatic": "/sprites/142-back.png"
+    }
+  },
+  {
+    "id": "snorlax",
+    "dexNumber": 143,
+    "name": "Snorlax",
+    "types": [
+      "NORMAL"
+    ],
+    "baseStats": {
+      "hp": 160,
+      "atk": 110,
+      "def": 65,
+      "spa": 65,
+      "spd": 110,
+      "spe": 30
+    },
+    "moveIds": [
+      "mega-kick",
+      "earthquake",
+      "submission",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/143-front.gif",
+      "backAnimated": "/sprites/143-back.gif",
+      "frontStatic": "/sprites/143-front.png",
+      "backStatic": "/sprites/143-back.png"
+    }
+  },
+  {
+    "id": "articuno",
+    "dexNumber": 144,
+    "name": "Articuno",
+    "types": [
+      "ICE",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 85,
+      "def": 100,
+      "spa": 95,
+      "spd": 125,
+      "spe": 85
+    },
+    "moveIds": [
+      "blizzard",
+      "aerial-ace",
+      "hyper-beam",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/144-front.gif",
+      "backAnimated": "/sprites/144-back.gif",
+      "frontStatic": "/sprites/144-front.png",
+      "backStatic": "/sprites/144-back.png"
+    }
+  },
+  {
+    "id": "zapdos",
+    "dexNumber": 145,
+    "name": "Zapdos",
+    "types": [
+      "ELECTRIC",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 90,
+      "def": 85,
+      "spa": 125,
+      "spd": 90,
+      "spe": 100
+    },
+    "moveIds": [
+      "thunder",
+      "drill-peck",
+      "hyper-beam",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/145-front.gif",
+      "backAnimated": "/sprites/145-back.gif",
+      "frontStatic": "/sprites/145-front.png",
+      "backStatic": "/sprites/145-back.png"
+    }
+  },
+  {
+    "id": "moltres",
+    "dexNumber": 146,
+    "name": "Moltres",
+    "types": [
+      "FIRE",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 100,
+      "def": 90,
+      "spa": 125,
+      "spd": 85,
+      "spe": 90
+    },
+    "moveIds": [
+      "fire-blast",
+      "wing-attack",
+      "hyper-beam",
+      "toxic"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/146-front.gif",
+      "backAnimated": "/sprites/146-back.gif",
+      "frontStatic": "/sprites/146-front.png",
+      "backStatic": "/sprites/146-back.png"
+    }
+  },
+  {
+    "id": "dratini",
+    "dexNumber": 147,
+    "name": "Dratini",
+    "types": [
+      "DRAGON"
+    ],
+    "baseStats": {
+      "hp": 41,
+      "atk": 64,
+      "def": 45,
+      "spa": 50,
+      "spd": 50,
+      "spe": 50
+    },
+    "moveIds": [
+      "dragon-breath",
+      "double-edge",
+      "iron-tail",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/147-front.gif",
+      "backAnimated": "/sprites/147-back.gif",
+      "frontStatic": "/sprites/147-front.png",
+      "backStatic": "/sprites/147-back.png"
+    }
+  },
+  {
+    "id": "dragonair",
+    "dexNumber": 148,
+    "name": "Dragonair",
+    "types": [
+      "DRAGON"
+    ],
+    "baseStats": {
+      "hp": 61,
+      "atk": 84,
+      "def": 65,
+      "spa": 70,
+      "spd": 70,
+      "spe": 70
+    },
+    "moveIds": [
+      "dragon-breath",
+      "double-edge",
+      "iron-tail",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/148-front.gif",
+      "backAnimated": "/sprites/148-back.gif",
+      "frontStatic": "/sprites/148-front.png",
+      "backStatic": "/sprites/148-back.png"
+    }
+  },
+  {
+    "id": "dragonite",
+    "dexNumber": 149,
+    "name": "Dragonite",
+    "types": [
+      "DRAGON",
+      "FLYING"
+    ],
+    "baseStats": {
+      "hp": 91,
+      "atk": 134,
+      "def": 95,
+      "spa": 100,
+      "spd": 100,
+      "spe": 80
+    },
+    "moveIds": [
+      "dragon-claw",
+      "wing-attack",
+      "mega-kick",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/149-front.gif",
+      "backAnimated": "/sprites/149-back.gif",
+      "frontStatic": "/sprites/149-front.png",
+      "backStatic": "/sprites/149-back.png"
+    }
+  },
+  {
+    "id": "mewtwo",
+    "dexNumber": 150,
+    "name": "Mewtwo",
+    "types": [
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 106,
+      "atk": 110,
+      "def": 90,
+      "spa": 154,
+      "spd": 90,
+      "spe": 130
+    },
+    "moveIds": [
+      "psychic",
+      "blizzard",
+      "thunder",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/150-front.gif",
+      "backAnimated": "/sprites/150-back.gif",
+      "frontStatic": "/sprites/150-front.png",
+      "backStatic": "/sprites/150-back.png"
+    }
+  },
+  {
+    "id": "mew",
+    "dexNumber": 151,
+    "name": "Mew",
+    "types": [
+      "PSYCHIC"
+    ],
+    "baseStats": {
+      "hp": 100,
+      "atk": 100,
+      "def": 100,
+      "spa": 100,
+      "spd": 100,
+      "spe": 100
+    },
+    "moveIds": [
+      "psychic",
+      "mega-kick",
+      "earthquake",
+      "thunder-wave"
+    ],
+    "sprites": {
+      "frontAnimated": "/sprites/151-front.gif",
+      "backAnimated": "/sprites/151-back.gif",
+      "frontStatic": "/sprites/151-front.png",
+      "backStatic": "/sprites/151-back.png"
+    }
+  }
+]

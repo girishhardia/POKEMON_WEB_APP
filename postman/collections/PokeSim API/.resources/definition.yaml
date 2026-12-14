@@ -1,0 +1,5 @@
+$kind: collection
+name: PokeSim API
+description: Contract tests for the PokéSim Arena Java/Spring Boot backend.
+variables:
+  baseUrl: http://localhost:8080

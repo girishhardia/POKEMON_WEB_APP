@@ -1,0 +1,26 @@
+$kind: http-request
+name: Create PvP Room
+order: 4000
+method: POST
+url: "{{baseUrl}}/api/battles"
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "mode": "PVP",
+      "starterId": "squirtle"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status is 201 Created with 6-char roomCode", function () {
+        pm.response.to.have.status(201);
+        const data = pm.response.json();
+        pm.expect(data.roomCode).to.be.a("string").with.lengthOf(6);
+        pm.expect(data.battleState.status).to.eql("WAITING_FOR_OPPONENT");
+        pm.collectionVariables.set("pvpRoomCode", data.roomCode);
+      });

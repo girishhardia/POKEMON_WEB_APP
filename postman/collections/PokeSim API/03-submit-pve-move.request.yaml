@@ -1,0 +1,28 @@
+$kind: http-request
+name: Submit PvE Turn Action
+order: 3000
+method: POST
+url: "{{baseUrl}}/api/battles/{{pveBattleId}}/action"
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "playerToken": "{{pvePlayerToken}}",
+      "moveIndex": 1
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("Turn resolved with BattleEvents", function () {
+        const data = pm.response.json();
+        pm.expect(data.resolved).to.eql(true);
+        pm.expect(data.resolution.turnNumber).to.eql(1);
+        pm.expect(data.resolution.events).to.be.an("array").that.is.not.empty;
+      });

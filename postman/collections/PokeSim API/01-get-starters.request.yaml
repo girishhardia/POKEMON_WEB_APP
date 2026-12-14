@@ -1,0 +1,17 @@
+$kind: http-request
+name: Get Starters Catalog
+order: 1000
+method: GET
+url: "{{baseUrl}}/api/catalog/starters"
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("Returns 3 Gen 1 starters with 4 moves each", function () {
+        const data = pm.response.json();
+        pm.expect(data).to.be.an("array").with.lengthOf(3);
+        data.forEach(s => pm.expect(s.moves).to.have.lengthOf(4));
+      });
