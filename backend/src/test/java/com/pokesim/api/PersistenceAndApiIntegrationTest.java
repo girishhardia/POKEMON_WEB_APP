@@ -101,6 +101,43 @@ class PersistenceAndApiIntegrationTest {
                         .content(invalidEvBody))
                 .andExpect(status().isBadRequest());
 
+        String invalidAbilityBody = """
+                {
+                  "name": "Illegal Ability",
+                  "format": "SINGLES",
+                  "slots": [
+                    {
+                      "speciesId": "charizard",
+                      "abilityId": "drizzle"
+                    }
+                  ]
+                }
+                """;
+
+        mockMvc.perform(post("/api/teams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidAbilityBody))
+                .andExpect(status().isBadRequest());
+
+        String invalidBattleBody = """
+                {
+                  "mode": "PVE",
+                  "format": "SINGLES",
+                  "teamConfigs": [
+                    {
+                      "speciesId": "bulbasaur",
+                      "abilityId": "intimidate"
+                    }
+                  ],
+                  "opponentTeamIds": ["charmander"]
+                }
+                """;
+
+        mockMvc.perform(post("/api/battles")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidBattleBody))
+                .andExpect(status().isBadRequest());
+
         mockMvc.perform(delete("/api/teams/" + id))
                 .andExpect(status().isNoContent());
     }

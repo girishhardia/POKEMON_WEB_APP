@@ -51,6 +51,14 @@ test.describe("PokéSim Arena E2E Flows", () => {
     await page.getByRole("button", { name: /Auto-Fill Rest/i }).click();
     await expect(page.getByText(/Your 6-Pokémon Party \(6\/6\)/)).toBeVisible();
 
+    // Verify Ability dropdown restricts Slot #1 (Charmander) to its own species abilities
+    await page.getByRole("button", { name: /LEAD 1/i }).click();
+    const abilityOptions = await page.locator('select[aria-label="Ability"] option').allTextContents();
+    expect(abilityOptions.length).toBeGreaterThan(0);
+    expect(abilityOptions.length).toBeLessThanOrEqual(3);
+    expect(abilityOptions.some((opt) => /Blaze/i.test(opt))).toBe(true);
+    expect(abilityOptions.some((opt) => /Drizzle/i.test(opt))).toBe(false);
+
     // Apply Physical Sweeper preset on focused slot
     await page.getByRole("button", { name: "Physical Sweeper" }).click();
     await expect(page.getByText(/Used:\s*508\s*\/ 510/i)).toBeVisible();

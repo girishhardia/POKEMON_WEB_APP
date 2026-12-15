@@ -86,6 +86,19 @@ public class CatalogService {
         return createLevel50Instance(new PokemonConfigDTO(speciesId, null, null, null, null, null));
     }
 
+    public String resolveAndValidateAbility(PokemonSpecies species, String requestedAbilityId) {
+        if (requestedAbilityId == null || requestedAbilityId.isBlank()) {
+            return species.abilities().isEmpty() ? null : species.abilities().get(0);
+        }
+        String normalized = requestedAbilityId.trim().toLowerCase();
+        if (!species.abilities().isEmpty() && !species.abilities().contains(normalized)) {
+            throw new IllegalArgumentException(
+                    species.name() + " cannot have ability: " + requestedAbilityId
+            );
+        }
+        return normalized;
+    }
+
     public PokemonInstance createLevel50Instance(PokemonConfigDTO config) {
         if (config == null || config.speciesId() == null || config.speciesId().isBlank()) {
             throw new IllegalArgumentException("speciesId is required");
@@ -96,9 +109,7 @@ public class CatalogService {
         StatBlock evs = config.evs() == null ? StatBlock.ZERO : config.evs();
         StatBlock stats = StatCalculator.calculateStats(species.baseStats(), StatCalculator.DEFAULT_LEVEL, ivs, evs, nature);
 
-        String abilityId = (config.abilityId() != null && !config.abilityId().isBlank())
-                ? config.abilityId().trim().toLowerCase()
-                : (species.abilities().isEmpty() ? null : species.abilities().get(0));
+        String abilityId = resolveAndValidateAbility(species, config.abilityId());
         String itemId = (config.itemId() != null && !config.itemId().isBlank())
                 ? config.itemId().trim().toLowerCase()
                 : null;

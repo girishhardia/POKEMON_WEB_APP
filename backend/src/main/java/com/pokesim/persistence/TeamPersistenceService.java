@@ -46,7 +46,8 @@ public class TeamPersistenceService {
             if (slot == null || slot.speciesId() == null || slot.speciesId().isBlank()) {
                 throw new IllegalArgumentException("Each team slot must specify speciesId");
             }
-            catalogService.getSpeciesOrThrow(slot.speciesId());
+            var species = catalogService.getSpeciesOrThrow(slot.speciesId());
+            catalogService.resolveAndValidateAbility(species, slot.abilityId());
             if (slot.evs() != null) {
                 slot.evs().validateEvs();
             }

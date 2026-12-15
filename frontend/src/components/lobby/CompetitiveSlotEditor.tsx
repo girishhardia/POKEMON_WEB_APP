@@ -94,7 +94,18 @@ export function CompetitiveSlotEditor({
     }
   };
 
-  const nativeAbilityIds = new Set(species.abilities ?? []);
+  const abilityById = new Map(abilities.map((a) => [a.id, a]));
+  const speciesAbilityIds = species.abilities ?? [];
+  const formatSlug = (slug: string) =>
+    slug
+      .split("-")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ");
+  const activeAbilityId =
+    config.abilityId && speciesAbilityIds.includes(config.abilityId)
+      ? config.abilityId
+      : speciesAbilityIds[0] ?? "";
+  const activeAbilityMeta = abilityById.get(activeAbilityId);
 
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-4">
@@ -141,18 +152,29 @@ export function CompetitiveSlotEditor({
         <label className="space-y-1 text-xs">
           <span className="block font-semibold text-slate-300">Ability</span>
           <select
-            value={config.abilityId ?? ""}
+            value={activeAbilityId}
             onChange={(e) => updateField({ abilityId: e.target.value || null })}
+            aria-label="Ability"
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
           >
-            <option value="">Default ({species.abilities?.[0] ?? "None"})</option>
-            {abilities.map((ab) => (
-              <option key={ab.id} value={ab.id}>
-                {ab.name}
-                {nativeAbilityIds.has(ab.id) ? " ★" : ""}
-              </option>
-            ))}
+            {speciesAbilityIds.length === 0 ? (
+              <option value="">None</option>
+            ) : (
+              speciesAbilityIds.map((abId) => {
+                const meta = abilityById.get(abId);
+                return (
+                  <option key={abId} value={abId}>
+                    {meta ? meta.name : `${formatSlug(abId)} (Passive)`}
+                  </option>
+                );
+              })
+            )}
           </select>
+          {activeAbilityMeta ? (
+            <span className="block text-[11px] text-slate-400">
+              {activeAbilityMeta.description}
+            </span>
+          ) : null}
         </label>
 
         <label className="space-y-1 text-xs">
