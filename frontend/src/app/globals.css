@@ -17,11 +17,22 @@ body {
 
 @keyframes hit-flash {
   0%, 100% { filter: brightness(1); transform: translateX(0); }
-  20% { filter: brightness(2.5) saturate(0.2); transform: translateX(-6px); }
-  45% { filter: brightness(1); transform: translateX(6px); }
-  70% { filter: brightness(2.2) saturate(0.2); transform: translateX(-4px); }
+  15% { filter: brightness(2.8) saturate(0.15) drop-shadow(0 0 12px rgba(248, 113, 113, 0.95)); transform: translateX(-8px); }
+  35% { filter: brightness(1); transform: translateX(8px); }
+  55% { filter: brightness(2.4) saturate(0.2); transform: translateX(-6px); }
+  75% { filter: brightness(1.2); transform: translateX(5px); }
 }
 
 .animate-hit-flash {
-  animation: hit-flash 0.38s ease-in-out;
+  animation: hit-flash 0.55s ease-in-out;
+}
+
+@keyframes impact-burst {
+  0% { transform: scale(0.35); opacity: 0.95; }
+  65% { transform: scale(1.35); opacity: 0.65; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.animate-impact-burst {
+  animation: impact-burst 0.55s ease-out forwards;
 }

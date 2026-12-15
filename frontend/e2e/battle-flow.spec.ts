@@ -16,6 +16,22 @@ test.describe("PokéSim Arena E2E Flows", () => {
 
     await expect(page.getByText(`Battle #${battleId}`)).toBeVisible();
 
+    // Verify BattleMessageBox sits directly below MoveGrid in the right column on desktop
+    const layoutCheck = await page.evaluate(() => {
+      const moveHeading = Array.from(document.querySelectorAll("h2")).find((h) =>
+        /Choose Move/i.test(h.textContent ?? "")
+      );
+      const movePanel = moveHeading?.closest(".rounded-2xl");
+      const logPanel = document.querySelector('section[aria-label="Battle message box"]');
+      if (!movePanel || !logPanel) return null;
+      const m = movePanel.getBoundingClientRect();
+      const l = logPanel.getBoundingClientRect();
+      return { moveBottom: m.bottom, logTop: l.top, xDiff: Math.abs(m.left - l.left) };
+    });
+    expect(layoutCheck).not.toBeNull();
+    expect(layoutCheck!.logTop).toBeGreaterThanOrEqual(layoutCheck!.moveBottom);
+    expect(layoutCheck!.xDiff).toBeLessThan(20);
+
     // Execute Turn 1 via the first available move button
     const moveButtons = page.locator("button").filter({ hasText: /PP \d+\/\d+/ });
     await expect(moveButtons.first()).toBeVisible();

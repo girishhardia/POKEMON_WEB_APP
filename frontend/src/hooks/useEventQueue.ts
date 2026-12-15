@@ -14,6 +14,7 @@ import {
   BattleStateDTO,
   PlayerSide,
   PokemonStateDTO,
+  PokemonType,
   TurnResolutionDTO,
 } from "@/types/battle";
 
@@ -22,6 +23,50 @@ export type { LogLine };
 export interface SlotRef {
   side: PlayerSide;
   slot: number;
+  moveType?: PokemonType;
+}
+
+export interface SlotCallout {
+  id: string;
+  side: PlayerSide;
+  slot: number;
+  text: string;
+  subtext?: string;
+  tone: "damage" | "crit" | "heal" | "buff" | "debuff" | "status" | "neutral";
+}
+
+function eventStepDuration(event: BattleEventDTO): number {
+  switch (event.type) {
+    case "TURN_STARTED":
+      return 320;
+    case "MOVE_USED":
+      return 860;
+    case "DAMAGE_DEALT":
+      return 960;
+    case "POKEMON_FAINTED":
+      return 920;
+    case "POKEMON_SWITCHED_OUT":
+    case "POKEMON_SWITCHED_IN":
+      return 740;
+    case "HP_HEALED":
+    case "RECOIL_DAMAGE":
+    case "STATUS_DAMAGE":
+    case "STAT_CHANGED":
+    case "STATUS_APPLIED":
+    case "STATUS_CURED":
+    case "ABILITY_TRIGGERED":
+    case "ITEM_TRIGGERED":
+    case "WEATHER_CHANGED":
+    case "TERRAIN_CHANGED":
+    case "HAZARD_CHANGED":
+    case "ACTION_PREVENTED":
+    case "MOVE_MISSED":
+      return 780;
+    case "BATTLE_ENDED":
+      return 650;
+    default:
+      return 620;
+  }
 }
 
 function getActiveName(
@@ -104,6 +149,7 @@ export function useEventQueue(
   const [isAnimating, setIsAnimating] = useState(false);
   const [activeActor, setActiveActor] = useState<SlotRef | null>(null);
   const [hitTarget, setHitTarget] = useState<SlotRef | null>(null);
+  const [callout, setCallout] = useState<SlotCallout | null>(null);
   const [logState, setLogState] = useState<BattleLogState>(
     initialBattleLogState
   );
@@ -135,6 +181,14 @@ export function useEventQueue(
   const sleep = (ms: number) =>
     new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+  const triggerCallout = (nextCallout: Omit<SlotCallout, "id">, durationMs = 820) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    setCallout({ ...nextCallout, id });
+    setTimeout(() => {
+      setCallout((prev) => (prev?.id === id ? null : prev));
+    }, durationMs);
+  };
+
   const commitState = (updater: (prev: BattleStateDTO) => BattleStateDTO) => {
     const prev = displayedStateRef.current;
     if (!prev) return;
@@ -149,6 +203,7 @@ export function useEventQueue(
       if (!current) return;
 
       const tSlot = event.targetSlot ?? 0;
+      const aSlot = event.actorSlot ?? 0;
       const names = {
         PLAYER_1:
           event.targetSide === "PLAYER_1"
@@ -167,8 +222,17 @@ export function useEventQueue(
       setLogState((prev) => appendLogLine(prev, line, event.type));
 
       if (event.type === "MOVE_USED" && event.actorSide) {
-        setActiveActor({ side: event.actorSide, slot: event.actorSlot ?? 0 });
-        setTimeout(() => setActiveActor(null), 350);
+        setActiveActor({ side: event.actorSide, slot: aSlot, moveType: event.moveType });
+        triggerCallout(
+          {
+            side: event.actorSide,
+            slot: aSlot,
+            text: event.moveName ?? "Move",
+            tone: "neutral",
+          },
+          780
+        );
+        setTimeout(() => setActiveActor(null), 650);
       }
 
       if (
@@ -189,10 +253,37 @@ export function useEventQueue(
           event.type === "HP_HEALED") &&
         event.targetSide
       ) {
-        if (event.type !== "HP_HEALED" && (event.damage ?? 0) > 0) {
+        if (event.type === "HP_HEALED") {
+          triggerCallout({
+            side: event.targetSide,
+            slot: tSlot,
+            text: `+${event.amount ?? 0} HP`,
+            tone: "heal",
+          });
+        } else if ((event.damage ?? 0) > 0) {
           setHitTarget({ side: event.targetSide, slot: tSlot });
-          setTimeout(() => setHitTarget(null), 400);
+          const eff = event.effectiveness ?? 1;
+          const subParts: string[] = [];
+          if (event.critical) subParts.push("CRIT!");
+          if (eff >= 2) subParts.push(`${eff}× SUPER!`);
+          else if (eff > 0 && eff < 1) subParts.push("RESIST");
+          triggerCallout({
+            side: event.targetSide,
+            slot: tSlot,
+            text: `-${event.damage ?? 0}`,
+            subtext: subParts.join(" ") || undefined,
+            tone: event.critical || eff >= 2 ? "crit" : "damage",
+          });
+          setTimeout(() => setHitTarget(null), 620);
+        } else if (event.type === "DAMAGE_DEALT" && event.effectiveness === 0) {
+          triggerCallout({
+            side: event.targetSide,
+            slot: tSlot,
+            text: "NO EFFECT",
+            tone: "neutral",
+          });
         }
+
         commitState((prev) =>
           patchActiveSlot(prev, event.targetSide!, tSlot, (mon) => {
             const nextHp = event.remainingHp ?? mon.currentHp;
@@ -206,6 +297,12 @@ export function useEventQueue(
       }
 
       if (event.type === "STATUS_APPLIED" && event.targetSide && event.status) {
+        triggerCallout({
+          side: event.targetSide,
+          slot: tSlot,
+          text: event.status,
+          tone: "status",
+        });
         commitState((prev) =>
           patchActiveSlot(prev, event.targetSide!, tSlot, (mon) => ({
             ...mon,
@@ -263,12 +360,28 @@ export function useEventQueue(
         event.stat &&
         event.newStage !== undefined
       ) {
+        const delta = event.stagesDelta ?? 0;
+        triggerCallout({
+          side: event.targetSide,
+          slot: tSlot,
+          text: `${event.stat} ${delta > 0 ? `+${delta} ↑` : `${delta} ↓`}`,
+          tone: delta > 0 ? "buff" : "debuff",
+        });
         commitState((prev) =>
           patchActiveSlot(prev, event.targetSide!, tSlot, (mon) => ({
             ...mon,
             stages: { ...mon.stages, [event.stat!]: event.newStage! },
           }))
         );
+      }
+
+      if ((event.type === "ABILITY_TRIGGERED" || event.type === "ITEM_TRIGGERED") && event.actorSide) {
+        triggerCallout({
+          side: event.actorSide,
+          slot: aSlot,
+          text: event.abilityName ?? event.itemName ?? "Triggered",
+          tone: "buff",
+        });
       }
     },
     [viewerSide]
@@ -284,7 +397,7 @@ export function useEventQueue(
       for (const event of next.events) {
         if (cancelledRef.current) break;
         applySingleEvent(event);
-        await sleep(560);
+        await sleep(eventStepDuration(event));
       }
       if (!cancelledRef.current) {
         setDisplayedState(next.battleState);
@@ -328,6 +441,7 @@ export function useEventQueue(
     isAnimating,
     activeActor,
     hitTarget,
+    callout,
     logs: logState.fullLogs,
     currentTurnLogs: logState.currentTurnLogs,
     activeMessage: logState.activeMessage,

@@ -2,7 +2,7 @@
 
 import { CloudRain, CloudSnow, Crosshair, Flame, Mountain, Sparkles, Wind } from "lucide-react";
 import { BattleStateDTO, PlayerSide, PokemonStateDTO, SideHazardsDTO, Terrain, Weather } from "@/types/battle";
-import { SlotRef } from "@/hooks/useEventQueue";
+import { SlotCallout, SlotRef } from "@/hooks/useEventQueue";
 import { HealthBar } from "@/components/arena/HealthBar";
 import { PokemonSprite } from "@/components/arena/PokemonSprite";
 
@@ -11,6 +11,7 @@ interface BattleStageProps {
   viewerSide: PlayerSide;
   activeActor: SlotRef | null;
   hitTarget: SlotRef | null;
+  callout?: SlotCallout | null;
   commandingSlot: number | null;
   selectingTarget: boolean;
   onSelectOpponentSlot?: (slot: number) => void;
@@ -108,11 +109,20 @@ function getActiveAtSlot(
   return team[idx] ?? null;
 }
 
+const WEATHER_BG_TINT: Record<Weather, string> = {
+  NONE: "from-indigo-950/90 via-slate-900/95 to-emerald-950/85",
+  SUN: "from-orange-950/80 via-slate-900/95 to-amber-950/80",
+  RAIN: "from-sky-950/90 via-slate-900/95 to-indigo-950/85",
+  SANDSTORM: "from-amber-950/80 via-stone-900/95 to-yellow-950/75",
+  SNOW: "from-cyan-950/85 via-slate-900/95 to-sky-950/85",
+};
+
 export function BattleStage({
   state,
   viewerSide,
   activeActor,
   hitTarget,
+  callout = null,
   commandingSlot,
   selectingTarget,
   onSelectOpponentSlot,
@@ -133,6 +143,9 @@ export function BattleStage({
   const isSameRef = (ref: SlotRef | null, side: PlayerSide, slot: number) =>
     ref !== null && ref.side === side && ref.slot === slot;
 
+  const calloutFor = (side: PlayerSide, slot: number) =>
+    callout && callout.side === side && callout.slot === slot ? callout : null;
+
   const hasFieldConditions =
     (state.weather && state.weather !== "NONE") ||
     (state.terrain && state.terrain !== "NONE") ||
@@ -145,38 +158,43 @@ export function BattleStage({
     (state.p2Hazards?.toxicSpikesLayers ?? 0) > 0 ||
     state.p2Hazards?.stickyWeb;
 
+  const weatherClass = WEATHER_BG_TINT[state.weather ?? "NONE"] ?? WEATHER_BG_TINT.NONE;
+
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b from-indigo-950/90 via-slate-900/95 to-emerald-950/85 p-3.5 sm:p-5 shadow-2xl">
+    <div
+      className={`relative flex min-h-[460px] sm:min-h-[520px] flex-col justify-between overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b ${weatherClass} p-4 sm:p-6 shadow-2xl`}
+    >
       {/* Stadium atmosphere */}
       <div className="pointer-events-none absolute -top-24 left-1/2 h-56 w-96 -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl" />
 
-      {/* Top Roster Status Dots */}
-      <div className="relative mb-3 flex flex-wrap items-center justify-between gap-2">
-        <TeamDots team={myTeam} label="Your Team" />
-        <TeamDots team={oppTeam} label={state.mode === "PVE" ? "CPU Team" : "Foe Team"} />
+      {/* Top Roster Status Dots & Field HUD */}
+      <div>
+        <div className="relative mb-3 flex flex-wrap items-center justify-between gap-2">
+          <TeamDots team={myTeam} label="Your Team" />
+          <TeamDots team={oppTeam} label={state.mode === "PVE" ? "CPU Team" : "Foe Team"} />
+        </div>
+
+        {hasFieldConditions ? (
+          <div className="relative mb-3 flex flex-wrap items-center gap-1.5">
+            <WeatherBadge weather={state.weather} turns={state.weatherTurns} />
+            <TerrainBadge terrain={state.terrain} turns={state.terrainTurns} />
+            <HazardPills
+              hazards={viewerSide === "PLAYER_1" ? state.p1Hazards : state.p2Hazards}
+              sideLabel="Your Side"
+            />
+            <HazardPills
+              hazards={viewerSide === "PLAYER_1" ? state.p2Hazards : state.p1Hazards}
+              sideLabel="Foe Side"
+            />
+          </div>
+        ) : null}
       </div>
 
-      {/* Field Conditions & Hazards HUD */}
-      {hasFieldConditions ? (
-        <div className="relative mb-3 flex flex-wrap items-center gap-1.5">
-          <WeatherBadge weather={state.weather} turns={state.weatherTurns} />
-          <TerrainBadge terrain={state.terrain} turns={state.terrainTurns} />
-          <HazardPills
-            hazards={viewerSide === "PLAYER_1" ? state.p1Hazards : state.p2Hazards}
-            sideLabel="Your Side"
-          />
-          <HazardPills
-            hazards={viewerSide === "PLAYER_1" ? state.p2Hazards : state.p1Hazards}
-            sideLabel="Foe Side"
-          />
-        </div>
-      ) : null}
-
       {isDoubles ? (
-        /* 2v2 DOUBLES: Clean 2x2 Battlefield Grid (Zero clipping / Zero HUD overlap) */
-        <div className="relative space-y-4">
-          {/* Opponent Row (HUD neatly above Sprite in each column) */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        /* 2v2 DOUBLES: Stretched Rectangular Stage — Opponents shifted Right, Player shifted Left */
+        <div className="relative flex flex-1 flex-col justify-between gap-4 py-2">
+          {/* Opponent Row (nudged slightly right) */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 sm:pl-12 lg:pl-16">
             {slots.map((slot) => {
               const mon = getActiveAtSlot(oppTeam, oppIndices, slot);
               const canTarget =
@@ -233,6 +251,7 @@ export function BattleStage({
                         isAttacking={isSameRef(activeActor, oppSide, slot)}
                         isHit={isSameRef(hitTarget, oppSide, slot)}
                         isFainted={mon.currentHp <= 0}
+                        callout={calloutFor(oppSide, slot)}
                         compact
                       />
                     ) : (
@@ -250,8 +269,8 @@ export function BattleStage({
           {/* Center Battlefield Horizon */}
           <div className="h-px w-full bg-gradient-to-r from-transparent via-cyan-400/35 to-transparent" />
 
-          {/* Player Row (Sprite above, HUD cleanly anchored below inside column) */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+          {/* Player Row (nudged slightly left) */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 sm:pr-12 lg:pr-16">
             {slots.map((slot) => {
               const mon = getActiveAtSlot(myTeam, myIndices, slot);
               const isCommanding =
@@ -276,6 +295,7 @@ export function BattleStage({
                         isAttacking={isSameRef(activeActor, viewerSide, slot)}
                         isHit={isSameRef(hitTarget, viewerSide, slot)}
                         isFainted={mon.currentHp <= 0}
+                        callout={calloutFor(viewerSide, slot)}
                         compact
                       />
                     ) : (
@@ -300,13 +320,13 @@ export function BattleStage({
           </div>
         </div>
       ) : (
-        /* 1v1 SINGLES: Classic Diagonal Stadium Layout with Full-Width Breathing Room */
-        <div className="relative space-y-5">
-          {/* Opponent Row: HUD Top-Left, Sprite Top-Right */}
+        /* 1v1 SINGLES: Stretched Diagonal Rectangle — Player clearly Left, Opponent clearly Right */
+        <div className="relative flex flex-1 flex-col justify-between gap-6 py-2">
+          {/* Opponent Row: HUD Left, Sprite Right */}
           {(() => {
             const oppMon = getActiveAtSlot(oppTeam, oppIndices, 0);
             return (
-              <div className="flex flex-col-reverse items-center justify-between gap-4 sm:flex-row sm:items-start">
+              <div className="flex flex-col-reverse items-center justify-between gap-4 sm:flex-row sm:items-start sm:pl-6">
                 <div className="w-full max-w-[290px]">
                   {oppMon ? (
                     <HealthBar
@@ -323,7 +343,7 @@ export function BattleStage({
                   )}
                 </div>
 
-                <div className="relative flex flex-col items-center shrink-0 sm:mr-4">
+                <div className="relative flex flex-col items-center shrink-0 sm:mr-8">
                   {oppMon ? (
                     <PokemonSprite
                       key={`opp-0-${oppMon.teamIndex}-${oppMon.speciesId}`}
@@ -333,6 +353,7 @@ export function BattleStage({
                       isAttacking={isSameRef(activeActor, oppSide, 0)}
                       isHit={isSameRef(hitTarget, oppSide, 0)}
                       isFainted={oppMon.currentHp <= 0}
+                      callout={calloutFor(oppSide, 0)}
                     />
                   ) : (
                     <div className="flex h-32 w-32 items-center justify-center rounded-full border border-dashed border-slate-700 text-xs text-slate-500">
@@ -347,12 +368,12 @@ export function BattleStage({
 
           <div className="h-px w-full bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent" />
 
-          {/* Player Row: Sprite Bottom-Left, HUD Bottom-Right */}
+          {/* Player Row: Sprite clearly Left, HUD Right */}
           {(() => {
             const myMon = getActiveAtSlot(myTeam, myIndices, 0);
             return (
-              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-end">
-                <div className="relative flex flex-col items-center shrink-0 sm:ml-4">
+              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-end sm:pr-6">
+                <div className="relative flex flex-col items-center shrink-0 sm:ml-8">
                   {myMon ? (
                     <PokemonSprite
                       key={`me-0-${myMon.teamIndex}-${myMon.speciesId}`}
@@ -362,6 +383,7 @@ export function BattleStage({
                       isAttacking={isSameRef(activeActor, viewerSide, 0)}
                       isHit={isSameRef(hitTarget, viewerSide, 0)}
                       isFainted={myMon.currentHp <= 0}
+                      callout={calloutFor(viewerSide, 0)}
                     />
                   ) : (
                     <div className="flex h-32 w-32 items-center justify-center rounded-full border border-dashed border-slate-700 text-xs text-slate-500">

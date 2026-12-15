@@ -87,6 +87,7 @@ export default function BattleArenaPage({
     isAnimating,
     activeActor,
     hitTarget,
+    callout,
     logs,
     currentTurnLogs,
     activeMessage,
@@ -532,31 +533,22 @@ export default function BattleArenaPage({
       ) : null}
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-7 space-y-4">
+        {/* Left: Stretched Rectangular Battle Stage */}
+        <div className="lg:col-span-7">
           <BattleStage
             state={displayedState}
             viewerSide={viewerSide}
             activeActor={activeActor}
             hitTarget={hitTarget}
+            callout={callout}
             commandingSlot={canAct ? currentSlotIndex : null}
             selectingTarget={Boolean(pendingTargetMove)}
             onSelectOpponentSlot={handleSelectTarget}
           />
-
-          <BattleMessageBox
-            turnNumber={displayedState.turnNumber}
-            status={displayedState.status}
-            pokemonName={currentPokemon?.name ?? null}
-            currentTurnLogs={currentTurnLogs}
-            activeMessage={activeMessage}
-            isAnimating={isAnimating}
-            waitingForOpponentMove={alreadyLockedThisTurn}
-            totalLogsCount={logs.length}
-            onOpenFullLogs={() => setFullLogsOpen(true)}
-          />
         </div>
 
-        <div className="lg:col-span-5 space-y-3">
+        {/* Right: Move/Switch Controls on top, Battle Logs directly below */}
+        <div className="lg:col-span-5 space-y-4">
           {actionError ? (
             <div
               role="alert"
@@ -681,6 +673,18 @@ export default function BattleArenaPage({
               )}
             </div>
           ) : null}
+
+          <BattleMessageBox
+            turnNumber={displayedState.turnNumber}
+            status={displayedState.status}
+            pokemonName={currentPokemon?.name ?? null}
+            currentTurnLogs={currentTurnLogs}
+            activeMessage={activeMessage}
+            isAnimating={isAnimating}
+            waitingForOpponentMove={alreadyLockedThisTurn}
+            totalLogsCount={logs.length}
+            onOpenFullLogs={() => setFullLogsOpen(true)}
+          />
         </div>
       </div>
 
