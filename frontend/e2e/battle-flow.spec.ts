@@ -17,6 +17,7 @@ test.describe("PokéSim Arena E2E Flows", () => {
     await expect(page.getByText(`Battle #${battleId}`)).toBeVisible();
 
     // Verify BattleMessageBox sits directly below MoveGrid in the right column on desktop
+    // and that the entire battle page fits inside one 1280x800 viewport without scrolling
     const layoutCheck = await page.evaluate(() => {
       const moveHeading = Array.from(document.querySelectorAll("h2")).find((h) =>
         /Choose Move/i.test(h.textContent ?? "")
@@ -26,11 +27,18 @@ test.describe("PokéSim Arena E2E Flows", () => {
       if (!movePanel || !logPanel) return null;
       const m = movePanel.getBoundingClientRect();
       const l = logPanel.getBoundingClientRect();
-      return { moveBottom: m.bottom, logTop: l.top, xDiff: Math.abs(m.left - l.left) };
+      return {
+        moveBottom: m.bottom,
+        logTop: l.top,
+        xDiff: Math.abs(m.left - l.left),
+        scrollHeight: document.documentElement.scrollHeight,
+        innerHeight: window.innerHeight,
+      };
     });
     expect(layoutCheck).not.toBeNull();
     expect(layoutCheck!.logTop).toBeGreaterThanOrEqual(layoutCheck!.moveBottom);
     expect(layoutCheck!.xDiff).toBeLessThan(20);
+    expect(layoutCheck!.scrollHeight).toBeLessThanOrEqual(layoutCheck!.innerHeight + 2);
 
     // Execute Turn 1 via the first available move button
     const moveButtons = page.locator("button").filter({ hasText: /PP \d+\/\d+/ });

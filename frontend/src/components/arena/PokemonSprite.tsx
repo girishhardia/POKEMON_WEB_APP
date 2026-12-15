@@ -53,11 +53,11 @@ export function PokemonSprite({
 
   const sizeClass = compact
     ? perspective === "back"
-      ? "h-28 w-28 sm:h-32 sm:w-32"
-      : "h-24 w-24 sm:h-28 sm:w-28"
+      ? "h-24 w-24 sm:h-28 sm:w-28"
+      : "h-20 w-20 sm:h-24 sm:w-24"
     : perspective === "back"
-      ? "h-36 w-36 sm:h-44 sm:w-44"
-      : "h-32 w-32 sm:h-40 sm:w-40";
+      ? "h-32 w-32 sm:h-36 sm:w-36"
+      : "h-28 w-28 sm:h-32 sm:w-32";
 
   return (
     <div className="relative flex items-center justify-center">

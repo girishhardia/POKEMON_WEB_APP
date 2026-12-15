@@ -12,8 +12,8 @@ interface BattleStageProps {
   viewerSide: PlayerSide;
   activeActor: SlotRef | null;
   hitTarget: SlotRef | null;
+  faintingSlots?: SlotRef[];
   callout?: SlotCallout | null;
-  isAnimating?: boolean;
   commandingSlot: number | null;
   selectingTarget: boolean;
   onSelectOpponentSlot?: (slot: number) => void;
@@ -124,8 +124,8 @@ export function BattleStage({
   viewerSide,
   activeActor,
   hitTarget,
+  faintingSlots = [],
   callout = null,
-  isAnimating = false,
   commandingSlot,
   selectingTarget,
   onSelectOpponentSlot,
@@ -146,6 +146,9 @@ export function BattleStage({
   const isSameRef = (ref: SlotRef | null, side: PlayerSide, slot: number) =>
     ref !== null && ref.side === side && ref.slot === slot;
 
+  const isFainting = (side: PlayerSide, slot: number) =>
+    faintingSlots.some((ref) => ref.side === side && ref.slot === slot);
+
   const calloutFor = (side: PlayerSide, slot: number) =>
     callout && callout.side === side && callout.slot === slot ? callout : null;
 
@@ -165,14 +168,14 @@ export function BattleStage({
 
   return (
     <div
-      className={`relative flex min-h-[460px] sm:min-h-[520px] flex-col justify-between overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b ${weatherClass} p-4 sm:p-6 shadow-2xl`}
+      className={`relative flex h-full min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b ${weatherClass} p-3 sm:p-4 shadow-2xl`}
     >
       {/* Stadium atmosphere */}
       <div className="pointer-events-none absolute -top-24 left-1/2 h-56 w-96 -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl" />
 
       {/* Top Roster Status Dots & Field HUD */}
       <div>
-        <div className="relative mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="relative mb-2 flex flex-wrap items-center justify-between gap-2">
           <TeamDots team={myTeam} label="Your Team" />
           <TeamDots team={oppTeam} label={state.mode === "PVE" ? "CPU Team" : "Foe Team"} />
         </div>
@@ -195,13 +198,13 @@ export function BattleStage({
 
       {isDoubles ? (
         /* 2v2 DOUBLES: Stretched Rectangular Stage — Opponents shifted Right, Player shifted Left */
-        <div className="relative flex flex-1 flex-col justify-between gap-4 py-2">
+        <div className="relative flex flex-1 flex-col justify-between gap-2.5 py-1">
           {/* Opponent Row (nudged slightly right) */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 sm:pl-12 lg:pl-16">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 sm:pl-12 lg:pl-16">
             {slots.map((slot) => {
               const mon = getVisibleDoublesSlotPokemon(
                 getActiveAtSlot(oppTeam, oppIndices, slot),
-                isAnimating
+                isFainting(oppSide, slot)
               );
               const canTarget =
                 selectingTarget && mon !== null && !mon.fainted && Boolean(onSelectOpponentSlot);
@@ -210,7 +213,7 @@ export function BattleStage({
                 return (
                   <div
                     key={`opp-${slot}`}
-                    className="min-w-0 flex min-h-[168px] items-center justify-center rounded-2xl border border-dashed border-slate-800/70 bg-slate-950/20 p-2.5 text-xs text-slate-500"
+                    className="min-w-0 flex min-h-[136px] items-center justify-center rounded-2xl border border-dashed border-slate-800/70 bg-slate-950/20 p-2 text-xs text-slate-500"
                   >
                     {state.status === "WAITING_FOR_OPPONENT" ? "Waiting for foe..." : "Empty slot"}
                   </div>
@@ -275,11 +278,11 @@ export function BattleStage({
           <div className="h-px w-full bg-gradient-to-r from-transparent via-cyan-400/35 to-transparent" />
 
           {/* Player Row (nudged slightly left) */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 sm:pr-12 lg:pr-16">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 sm:pr-12 lg:pr-16">
             {slots.map((slot) => {
               const mon = getVisibleDoublesSlotPokemon(
                 getActiveAtSlot(myTeam, myIndices, slot),
-                isAnimating
+                isFainting(viewerSide, slot)
               );
               const isCommanding =
                 commandingSlot === slot && mon !== null && !mon.fainted;
@@ -288,7 +291,7 @@ export function BattleStage({
                 return (
                   <div
                     key={`me-${slot}`}
-                    className="min-w-0 flex min-h-[168px] items-center justify-center rounded-2xl border border-dashed border-slate-800/70 bg-slate-950/20 p-2.5 text-xs text-slate-500"
+                    className="min-w-0 flex min-h-[136px] items-center justify-center rounded-2xl border border-dashed border-slate-800/70 bg-slate-950/20 p-2 text-xs text-slate-500"
                   >
                     Empty slot
                   </div>
@@ -332,7 +335,7 @@ export function BattleStage({
         </div>
       ) : (
         /* 1v1 SINGLES: Stretched Diagonal Rectangle — Player clearly Left, Opponent clearly Right */
-        <div className="relative flex flex-1 flex-col justify-between gap-6 py-2">
+        <div className="relative flex flex-1 flex-col justify-between gap-3 py-1">
           {/* Opponent Row: HUD Left, Sprite Right */}
           {(() => {
             const oppMon = getActiveAtSlot(oppTeam, oppIndices, 0);

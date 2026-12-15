@@ -87,6 +87,7 @@ export default function BattleArenaPage({
     isAnimating,
     activeActor,
     hitTarget,
+    faintingSlots,
     callout,
     logs,
     currentTurnLogs,
@@ -407,8 +408,8 @@ export default function BattleArenaPage({
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-2.5 px-3 py-2.5 sm:px-5 lg:h-dvh lg:overflow-hidden">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link
             href="/"
@@ -479,12 +480,14 @@ export default function BattleArenaPage({
       </header>
 
       {displayedState.status === "WAITING_FOR_OPPONENT" && displayedState.roomCode ? (
-        <RoomShareCard roomCode={displayedState.roomCode} />
+        <div className="shrink-0">
+          <RoomShareCard roomCode={displayedState.roomCode} />
+        </div>
       ) : null}
 
       {isFinished ? (
         <div
-          className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border p-5 ${
+          className={`flex shrink-0 flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border p-3 sm:px-4 sm:py-3 ${
             userWon
               ? "border-amber-400/50 bg-amber-500/15"
               : "border-rose-500/40 bg-rose-500/10"
@@ -532,16 +535,16 @@ export default function BattleArenaPage({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left: Stretched Rectangular Battle Stage */}
-        <div className="lg:col-span-7">
+        <div className="min-h-0 lg:col-span-7 lg:h-full">
           <BattleStage
             state={displayedState}
             viewerSide={viewerSide}
             activeActor={activeActor}
             hitTarget={hitTarget}
+            faintingSlots={faintingSlots}
             callout={callout}
-            isAnimating={isAnimating}
             commandingSlot={canAct ? currentSlotIndex : null}
             selectingTarget={Boolean(pendingTargetMove)}
             onSelectOpponentSlot={handleSelectTarget}
@@ -549,7 +552,8 @@ export default function BattleArenaPage({
         </div>
 
         {/* Right: Move/Switch Controls on top, Battle Logs directly below */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="flex min-h-0 flex-col gap-2.5 lg:col-span-5 lg:h-full">
+          <div className="shrink-0 max-h-[52vh] overflow-y-auto space-y-2 pr-0.5">
           {actionError ? (
             <div
               role="alert"
@@ -674,18 +678,21 @@ export default function BattleArenaPage({
               )}
             </div>
           ) : null}
+          </div>
 
-          <BattleMessageBox
-            turnNumber={displayedState.turnNumber}
-            status={displayedState.status}
-            pokemonName={currentPokemon?.name ?? null}
-            currentTurnLogs={currentTurnLogs}
-            activeMessage={activeMessage}
-            isAnimating={isAnimating}
-            waitingForOpponentMove={alreadyLockedThisTurn}
-            totalLogsCount={logs.length}
-            onOpenFullLogs={() => setFullLogsOpen(true)}
-          />
+          <div className="min-h-0 flex-1">
+            <BattleMessageBox
+              turnNumber={displayedState.turnNumber}
+              status={displayedState.status}
+              pokemonName={currentPokemon?.name ?? null}
+              currentTurnLogs={currentTurnLogs}
+              activeMessage={activeMessage}
+              isAnimating={isAnimating}
+              waitingForOpponentMove={alreadyLockedThisTurn}
+              totalLogsCount={logs.length}
+              onOpenFullLogs={() => setFullLogsOpen(true)}
+            />
+          </div>
         </div>
       </div>
 

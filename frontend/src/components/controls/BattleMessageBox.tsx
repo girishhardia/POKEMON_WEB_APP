@@ -56,9 +56,9 @@ export function BattleMessageBox({
   return (
     <section
       aria-label="Battle message box"
-      className="relative rounded-2xl border-2 border-slate-300/25 bg-slate-950/95 p-4 sm:p-5 shadow-2xl ring-1 ring-inset ring-white/10 backdrop-blur"
+      className="relative flex h-full min-h-0 flex-col rounded-2xl border-2 border-slate-300/25 bg-slate-950/95 p-3 sm:p-4 shadow-2xl ring-1 ring-inset ring-white/10 backdrop-blur"
     >
-      <div className="mb-3 flex items-center justify-between gap-3 border-b border-slate-800/90 pb-2.5">
+      <div className="mb-2 flex shrink-0 items-center justify-between gap-3 border-b border-slate-800/90 pb-2">
         <div className="flex items-center gap-2">
           <span
             className={`h-2 w-2 rounded-full ${
@@ -89,7 +89,7 @@ export function BattleMessageBox({
         </button>
       </div>
 
-      <div className="min-h-[84px] flex flex-col justify-between gap-2.5">
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-y-auto pr-1">
         {displayEvents.length > 0 ? (
           <div className="space-y-1">
             {displayEvents.slice(0, -1).map((entry) => (

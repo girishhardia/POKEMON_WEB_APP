@@ -66,7 +66,7 @@ export function HealthBar({ pokemon, label, isReady, compact = false }: HealthBa
   return (
     <div
       className={`w-full min-w-0 rounded-2xl border border-slate-700/80 bg-slate-950/90 shadow-xl backdrop-blur ${
-        compact ? "p-2.5 sm:p-3" : "max-w-[290px] p-3.5"
+        compact ? "p-2 sm:p-2.5" : "max-w-[290px] p-3"
       }`}
     >
       <div className="flex items-center justify-between gap-2">

@@ -55,8 +55,8 @@ export function MoveGrid({
       : null;
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 backdrop-blur">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3 backdrop-blur">
+      <div className="mb-2 flex items-center justify-between">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
           Choose Move
         </h2>
@@ -107,10 +107,10 @@ export function MoveGrid({
                 disabled={isDisabled}
                 onClick={() => onSelectMove(idx)}
                 title={move.description}
-                className={`group flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${theme.bg} ${theme.border} ${theme.text} shadow-md ${theme.glow} disabled:cursor-not-allowed disabled:opacity-45`}
+                className={`group flex flex-col justify-between rounded-xl border p-2.5 sm:p-3 text-left transition-all ${theme.bg} ${theme.border} ${theme.text} shadow-md ${theme.glow} disabled:cursor-not-allowed disabled:opacity-45`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-base font-bold tracking-tight">{move.name}</span>
+                  <span className="text-sm sm:text-base font-bold tracking-tight">{move.name}</span>
                   <div className="flex items-center gap-1">
                     <EffectivenessBadge move={move} defenderTypes={defenderTypes} />
                     {move.targetScope === "ALL_OPPONENTS" ? (
@@ -127,7 +127,7 @@ export function MoveGrid({
                     </span>
                   </div>
                 </div>
-                <div className="mt-2 flex items-center justify-between font-mono text-xs opacity-90">
+                <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] opacity-90">
                   <span>
                     {move.category}
                     {move.power > 0 ? ` · PWR ${move.power}` : " · STATUS"}

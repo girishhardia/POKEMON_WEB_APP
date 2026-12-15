@@ -149,6 +149,7 @@ export function useEventQueue(
   const [isAnimating, setIsAnimating] = useState(false);
   const [activeActor, setActiveActor] = useState<SlotRef | null>(null);
   const [hitTarget, setHitTarget] = useState<SlotRef | null>(null);
+  const [faintingSlots, setFaintingSlots] = useState<SlotRef[]>([]);
   const [callout, setCallout] = useState<SlotCallout | null>(null);
   const [logState, setLogState] = useState<BattleLogState>(
     initialBattleLogState
@@ -294,6 +295,13 @@ export function useEventQueue(
             };
           })
         );
+        if ((event.remainingHp ?? 1) <= 0) {
+          setFaintingSlots((prev) =>
+            prev.some((f) => f.side === event.targetSide && f.slot === tSlot)
+              ? prev
+              : [...prev, { side: event.targetSide!, slot: tSlot }]
+          );
+        }
       }
 
       if (event.type === "STATUS_APPLIED" && event.targetSide && event.status) {
@@ -375,6 +383,14 @@ export function useEventQueue(
         );
       }
 
+      if (event.type === "POKEMON_FAINTED" && event.targetSide) {
+        setFaintingSlots((prev) =>
+          prev.some((f) => f.side === event.targetSide && f.slot === tSlot)
+            ? prev
+            : [...prev, { side: event.targetSide!, slot: tSlot }]
+        );
+      }
+
       if ((event.type === "ABILITY_TRIGGERED" || event.type === "ITEM_TRIGGERED") && event.actorSide) {
         triggerCallout({
           side: event.actorSide,
@@ -400,6 +416,7 @@ export function useEventQueue(
         await sleep(eventStepDuration(event));
       }
       if (!cancelledRef.current) {
+        setFaintingSlots([]);
         setDisplayedState(next.battleState);
         displayedStateRef.current = next.battleState;
       }
@@ -441,6 +458,7 @@ export function useEventQueue(
     isAnimating,
     activeActor,
     hitTarget,
+    faintingSlots,
     callout,
     logs: logState.fullLogs,
     currentTurnLogs: logState.currentTurnLogs,
