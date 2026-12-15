@@ -3,6 +3,7 @@
 import { CloudRain, CloudSnow, Crosshair, Flame, Mountain, Sparkles, Wind } from "lucide-react";
 import { BattleStateDTO, PlayerSide, PokemonStateDTO, SideHazardsDTO, Terrain, Weather } from "@/types/battle";
 import { SlotCallout, SlotRef } from "@/hooks/useEventQueue";
+import { getVisibleDoublesSlotPokemon } from "@/lib/battleLogUtils";
 import { HealthBar } from "@/components/arena/HealthBar";
 import { PokemonSprite } from "@/components/arena/PokemonSprite";
 
@@ -12,6 +13,7 @@ interface BattleStageProps {
   activeActor: SlotRef | null;
   hitTarget: SlotRef | null;
   callout?: SlotCallout | null;
+  isAnimating?: boolean;
   commandingSlot: number | null;
   selectingTarget: boolean;
   onSelectOpponentSlot?: (slot: number) => void;
@@ -123,6 +125,7 @@ export function BattleStage({
   activeActor,
   hitTarget,
   callout = null,
+  isAnimating = false,
   commandingSlot,
   selectingTarget,
   onSelectOpponentSlot,
@@ -196,9 +199,23 @@ export function BattleStage({
           {/* Opponent Row (nudged slightly right) */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 sm:pl-12 lg:pl-16">
             {slots.map((slot) => {
-              const mon = getActiveAtSlot(oppTeam, oppIndices, slot);
+              const mon = getVisibleDoublesSlotPokemon(
+                getActiveAtSlot(oppTeam, oppIndices, slot),
+                isAnimating
+              );
               const canTarget =
                 selectingTarget && mon !== null && !mon.fainted && Boolean(onSelectOpponentSlot);
+
+              if (!mon) {
+                return (
+                  <div
+                    key={`opp-${slot}`}
+                    className="min-w-0 flex min-h-[168px] items-center justify-center rounded-2xl border border-dashed border-slate-800/70 bg-slate-950/20 p-2.5 text-xs text-slate-500"
+                  >
+                    {state.status === "WAITING_FOR_OPPONENT" ? "Waiting for foe..." : "Empty slot"}
+                  </div>
+                );
+              }
 
               return (
                 <div
@@ -222,18 +239,12 @@ export function BattleStage({
                       : "border-slate-800/70 bg-slate-950/30"
                   }`}
                 >
-                  {mon ? (
-                    <HealthBar
-                      pokemon={mon}
-                      label={`${state.mode === "PVE" ? "CPU" : "Foe"} · Slot ${slot + 1}`}
-                      isReady={state.mode === "PVP" && oppReady}
-                      compact
-                    />
-                  ) : (
-                    <div className="w-full rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 p-3 text-center text-xs text-slate-400">
-                      {state.status === "WAITING_FOR_OPPONENT" ? "Waiting for foe..." : "Empty slot"}
-                    </div>
-                  )}
+                  <HealthBar
+                    pokemon={mon}
+                    label={`${state.mode === "PVE" ? "CPU" : "Foe"} · Slot ${slot + 1}`}
+                    isReady={state.mode === "PVP" && oppReady}
+                    compact
+                  />
 
                   <div className="relative flex flex-col items-center pt-1">
                     {canTarget ? (
@@ -242,23 +253,17 @@ export function BattleStage({
                         Select Target
                       </span>
                     ) : null}
-                    {mon ? (
-                      <PokemonSprite
-                        key={`opp-${slot}-${mon.teamIndex}-${mon.speciesId}`}
-                        name={mon.name}
-                        sprites={mon.sprites}
-                        perspective="front"
-                        isAttacking={isSameRef(activeActor, oppSide, slot)}
-                        isHit={isSameRef(hitTarget, oppSide, slot)}
-                        isFainted={mon.currentHp <= 0}
-                        callout={calloutFor(oppSide, slot)}
-                        compact
-                      />
-                    ) : (
-                      <div className="flex h-24 w-24 items-center justify-center rounded-full border border-dashed border-slate-700 text-xs text-slate-500">
-                        —
-                      </div>
-                    )}
+                    <PokemonSprite
+                      key={`opp-${slot}-${mon.teamIndex}-${mon.speciesId}`}
+                      name={mon.name}
+                      sprites={mon.sprites}
+                      perspective="front"
+                      isAttacking={isSameRef(activeActor, oppSide, slot)}
+                      isHit={isSameRef(hitTarget, oppSide, slot)}
+                      isFainted={mon.currentHp <= 0}
+                      callout={calloutFor(oppSide, slot)}
+                      compact
+                    />
                     <div className="h-3.5 w-32 -mt-2 rounded-full border border-indigo-400/25 bg-indigo-500/15 blur-[1px]" />
                   </div>
                 </div>
@@ -272,9 +277,23 @@ export function BattleStage({
           {/* Player Row (nudged slightly left) */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 sm:pr-12 lg:pr-16">
             {slots.map((slot) => {
-              const mon = getActiveAtSlot(myTeam, myIndices, slot);
+              const mon = getVisibleDoublesSlotPokemon(
+                getActiveAtSlot(myTeam, myIndices, slot),
+                isAnimating
+              );
               const isCommanding =
                 commandingSlot === slot && mon !== null && !mon.fainted;
+
+              if (!mon) {
+                return (
+                  <div
+                    key={`me-${slot}`}
+                    className="min-w-0 flex min-h-[168px] items-center justify-center rounded-2xl border border-dashed border-slate-800/70 bg-slate-950/20 p-2.5 text-xs text-slate-500"
+                  >
+                    Empty slot
+                  </div>
+                );
+              }
 
               return (
                 <div
@@ -286,34 +305,26 @@ export function BattleStage({
                   }`}
                 >
                   <div className="relative flex flex-col items-center">
-                    {mon ? (
-                      <PokemonSprite
-                        key={`me-${slot}-${mon.teamIndex}-${mon.speciesId}`}
-                        name={mon.name}
-                        sprites={mon.sprites}
-                        perspective="back"
-                        isAttacking={isSameRef(activeActor, viewerSide, slot)}
-                        isHit={isSameRef(hitTarget, viewerSide, slot)}
-                        isFainted={mon.currentHp <= 0}
-                        callout={calloutFor(viewerSide, slot)}
-                        compact
-                      />
-                    ) : (
-                      <div className="flex h-24 w-24 items-center justify-center rounded-full border border-dashed border-slate-700 text-xs text-slate-500">
-                        —
-                      </div>
-                    )}
+                    <PokemonSprite
+                      key={`me-${slot}-${mon.teamIndex}-${mon.speciesId}`}
+                      name={mon.name}
+                      sprites={mon.sprites}
+                      perspective="back"
+                      isAttacking={isSameRef(activeActor, viewerSide, slot)}
+                      isHit={isSameRef(hitTarget, viewerSide, slot)}
+                      isFainted={mon.currentHp <= 0}
+                      callout={calloutFor(viewerSide, slot)}
+                      compact
+                    />
                     <div className="h-4 w-36 -mt-2.5 rounded-full border border-emerald-400/35 bg-emerald-500/25 blur-[1px]" />
                   </div>
 
-                  {mon ? (
-                    <HealthBar
-                      pokemon={mon}
-                      label={`You · Slot ${slot + 1}`}
-                      isReady={state.mode === "PVP" && myReady}
-                      compact
-                    />
-                  ) : null}
+                  <HealthBar
+                    pokemon={mon}
+                    label={`You · Slot ${slot + 1}`}
+                    isReady={state.mode === "PVP" && myReady}
+                    compact
+                  />
                 </div>
               );
             })}

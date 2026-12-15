@@ -1,5 +1,5 @@
 import { FormattedLogEntry } from "@/lib/eventFormatter";
-import { BattleEventType } from "@/types/battle";
+import { BattleEventType, PokemonStateDTO } from "@/types/battle";
 
 export interface LogLine extends FormattedLogEntry {
   id: string;
@@ -44,4 +44,15 @@ export function markResolutionSeen(
   }
   seen.add(key);
   return true;
+}
+
+export function getVisibleDoublesSlotPokemon(
+  mon: PokemonStateDTO | null,
+  isAnimating: boolean
+): PokemonStateDTO | null {
+  if (!mon) return null;
+  if ((mon.fainted || mon.currentHp <= 0) && !isAnimating) {
+    return null;
+  }
+  return mon;
 }

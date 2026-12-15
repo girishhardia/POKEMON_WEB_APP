@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   appendLogLine,
+  getVisibleDoublesSlotPokemon,
   initialBattleLogState,
   markResolutionSeen,
 } from "../battleLogUtils";
+import { PokemonStateDTO } from "@/types/battle";
 
 describe("battleLogUtils", () => {
   it("resets currentTurnLogs on TURN_STARTED while preserving fullLogs", () => {
@@ -36,5 +38,37 @@ describe("battleLogUtils", () => {
     // Distinct forced-switch resolution on the same turnNumber is allowed once
     expect(markResolutionSeen(seen, res2)).toBe(true);
     expect(markResolutionSeen(seen, res2)).toBe(false);
+  });
+
+  it("hides fallen Doubles slot Pokemon once animations complete", () => {
+    const aliveMon = {
+      teamIndex: 0,
+      speciesId: "emolga",
+      name: "Emolga",
+      level: 50,
+      types: ["ELECTRIC", "FLYING"],
+      currentHp: 31,
+      maxHp: 130,
+      fainted: false,
+      status: "NONE",
+      stages: {},
+      sprites: { frontAnimated: "", backAnimated: "", frontStatic: "", backStatic: "" },
+      moves: [],
+    } satisfies PokemonStateDTO;
+
+    const fallenMon: PokemonStateDTO = {
+      ...aliveMon,
+      teamIndex: 1,
+      speciesId: "chewtle",
+      name: "Chewtle",
+      currentHp: 0,
+      maxHp: 125,
+      fainted: true,
+    };
+
+    expect(getVisibleDoublesSlotPokemon(aliveMon, false)).toBe(aliveMon);
+    expect(getVisibleDoublesSlotPokemon(fallenMon, true)).toBe(fallenMon);
+    expect(getVisibleDoublesSlotPokemon(fallenMon, false)).toBeNull();
+    expect(getVisibleDoublesSlotPokemon(null, false)).toBeNull();
   });
 });

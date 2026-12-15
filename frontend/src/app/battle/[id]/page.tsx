@@ -541,6 +541,7 @@ export default function BattleArenaPage({
             activeActor={activeActor}
             hitTarget={hitTarget}
             callout={callout}
+            isAnimating={isAnimating}
             commandingSlot={canAct ? currentSlotIndex : null}
             selectingTarget={Boolean(pendingTargetMove)}
             onSelectOpponentSlot={handleSelectTarget}
