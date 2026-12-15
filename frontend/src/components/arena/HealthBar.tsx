@@ -7,6 +7,7 @@ interface HealthBarProps {
   pokemon: PokemonStateDTO;
   label: string;
   isReady?: boolean;
+  compact?: boolean;
 }
 
 const STAT_LABELS: Partial<Record<StatType, string>> = {
@@ -55,7 +56,7 @@ function StatusPill({ status }: { status: StatusCondition }) {
   );
 }
 
-export function HealthBar({ pokemon, label, isReady }: HealthBarProps) {
+export function HealthBar({ pokemon, label, isReady, compact = false }: HealthBarProps) {
   const ratio = pokemon.maxHp > 0 ? Math.max(0, pokemon.currentHp / pokemon.maxHp) : 0;
   const percent = Math.round(ratio * 100);
   const activeStages = Object.entries(pokemon.stages ?? {}).filter(
@@ -63,38 +64,48 @@ export function HealthBar({ pokemon, label, isReady }: HealthBarProps) {
   ) as [StatType, number][];
 
   return (
-    <div className="w-full max-w-xs rounded-2xl border border-slate-700/80 bg-slate-950/85 p-3.5 shadow-xl backdrop-blur">
+    <div
+      className={`w-full min-w-0 rounded-2xl border border-slate-700/80 bg-slate-950/90 shadow-xl backdrop-blur ${
+        compact ? "p-2.5 sm:p-3" : "max-w-[290px] p-3.5"
+      }`}
+    >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             {label}
           </span>
           {isReady ? (
-            <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 border border-emerald-400/40">
+            <span className="shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-300 border border-emerald-400/40">
               Locked
             </span>
           ) : null}
         </div>
-        <span className="font-mono text-xs font-semibold text-slate-300">
+        <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-300">
           Lv.{pokemon.level}
         </span>
       </div>
 
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="truncate text-base font-bold text-white">{pokemon.name}</span>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span
+            className={`truncate font-bold text-white ${
+              compact ? "text-sm" : "text-base"
+            }`}
+          >
+            {pokemon.name}
+          </span>
           <StatusPill status={pokemon.status} />
           {pokemon.confused ? (
-            <span className="rounded px-1.5 py-0.5 font-mono text-[10px] font-bold border border-pink-400/50 bg-pink-500/20 text-pink-200">
+            <span className="shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] font-bold border border-pink-400/50 bg-pink-500/20 text-pink-200">
               CONF
             </span>
           ) : null}
         </div>
-        <div className="flex gap-1 shrink-0">
+        <div className="flex flex-wrap gap-1 shrink-0">
           {pokemon.types.map((t) => (
             <span
               key={t}
-              className={`rounded px-1.5 py-0.5 text-[10px] font-bold border ${getTypeTheme(t).badge}`}
+              className={`rounded px-1.5 py-0.5 text-[9px] font-bold border ${getTypeTheme(t).badge}`}
             >
               {t}
             </span>
@@ -102,14 +113,14 @@ export function HealthBar({ pokemon, label, isReady }: HealthBarProps) {
         </div>
       </div>
 
-      <div className="mt-2.5">
-        <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800 p-0.5 border border-slate-700">
+      <div className="mt-2">
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800 p-0.5 border border-slate-700">
           <div
             className={`h-full rounded-full transition-all duration-500 ease-out ${hpColorClass(ratio)}`}
             style={{ width: `${percent}%` }}
           />
         </div>
-        <div className="mt-1 flex items-center justify-between font-mono text-xs text-slate-300">
+        <div className="mt-1 flex items-center justify-between font-mono text-[11px] text-slate-300">
           <span>HP</span>
           <span>
             {pokemon.currentHp} / {pokemon.maxHp}
@@ -117,8 +128,8 @@ export function HealthBar({ pokemon, label, isReady }: HealthBarProps) {
         </div>
       </div>
 
-      {(pokemon.abilityId || pokemon.itemId) ? (
-        <div className="mt-2 flex flex-wrap gap-1">
+      {(pokemon.abilityId || pokemon.itemId || activeStages.length > 0) ? (
+        <div className="mt-1.5 flex flex-wrap gap-1">
           {pokemon.abilityId ? (
             <span className="rounded border border-indigo-400/30 bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-200">
               {pokemon.abilityId.replace(/-/g, " ")}
@@ -135,11 +146,6 @@ export function HealthBar({ pokemon, label, isReady }: HealthBarProps) {
               {pokemon.itemId.replace(/-/g, " ")}
             </span>
           ) : null}
-        </div>
-      ) : null}
-
-      {activeStages.length > 0 ? (
-        <div className="mt-2 flex flex-wrap gap-1">
           {activeStages.map(([stat, stage]) => (
             <span
               key={stat}

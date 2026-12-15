@@ -68,5 +68,22 @@ test.describe("PokéSim Arena E2E Flows", () => {
 
     await page.waitForURL(/\/battle\/[a-z0-9-]+/i);
     await expect(page.getByRole("heading", { name: /2v2 Doubles/i })).toBeVisible();
+
+    // Verify 2v2 stage cards stay completely inside the battle stage container with zero horizontal clipping
+    const overflowCount = await page.evaluate(() => {
+      const stage = document.querySelector(".rounded-3xl");
+      if (!stage) return -1;
+      const stageRect = stage.getBoundingClientRect();
+      const cards = stage.querySelectorAll(".rounded-2xl");
+      let overflows = 0;
+      cards.forEach((card) => {
+        const r = card.getBoundingClientRect();
+        if (r.right > stageRect.right + 2 || r.left < stageRect.left - 2) {
+          overflows++;
+        }
+      });
+      return overflows;
+    });
+    expect(overflowCount).toBe(0);
   });
 });

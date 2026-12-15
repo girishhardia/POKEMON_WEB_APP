@@ -616,13 +616,16 @@ async function main() {
         backStatic: `/sprites/${dex}-back.png`,
       };
     } else {
-      const showdownFront = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${dex}.gif`;
-      const showdownBack = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/${dex}.gif`;
-      const frontStatic = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dex}.png`;
-      const backStatic = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/${dex}.png`;
+      const frontStatic =
+        p.sprites?.front_default ??
+        p.sprites?.other?.["official-artwork"]?.front_default ??
+        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dex}.png`;
+      const backStatic = p.sprites?.back_default ?? frontStatic;
+      const showdownFront = p.sprites?.other?.showdown?.front_default ?? frontStatic;
+      const showdownBack = p.sprites?.other?.showdown?.back_default ?? backStatic;
       sprites = {
-        frontAnimated: dex <= 920 ? showdownFront : frontStatic,
-        backAnimated: dex <= 920 ? showdownBack : frontStatic,
+        frontAnimated: showdownFront,
+        backAnimated: showdownBack,
         frontStatic,
         backStatic,
       };

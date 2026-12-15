@@ -6,6 +6,16 @@ import { SlotRef } from "@/hooks/useEventQueue";
 import { HealthBar } from "@/components/arena/HealthBar";
 import { PokemonSprite } from "@/components/arena/PokemonSprite";
 
+interface BattleStageProps {
+  state: BattleStateDTO;
+  viewerSide: PlayerSide;
+  activeActor: SlotRef | null;
+  hitTarget: SlotRef | null;
+  commandingSlot: number | null;
+  selectingTarget: boolean;
+  onSelectOpponentSlot?: (slot: number) => void;
+}
+
 function WeatherBadge({ weather, turns }: { weather?: Weather; turns?: number }) {
   if (!weather || weather === "NONE") return null;
   const meta: Record<Exclude<Weather, "NONE">, { label: string; cls: string; icon: React.ReactNode }> = {
@@ -57,16 +67,6 @@ function HazardPills({ hazards, sideLabel }: { hazards?: SideHazardsDTO; sideLab
   );
 }
 
-interface BattleStageProps {
-  state: BattleStateDTO;
-  viewerSide: PlayerSide;
-  activeActor: SlotRef | null;
-  hitTarget: SlotRef | null;
-  commandingSlot: number | null;
-  selectingTarget: boolean;
-  onSelectOpponentSlot?: (slot: number) => void;
-}
-
 function TeamDots({
   team,
   label,
@@ -77,15 +77,15 @@ function TeamDots({
   if (team.length <= 1) return null;
   return (
     <div className="flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-950/75 px-3 py-1">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
+      <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
         {label}
       </span>
       {team.map((mon) => {
         const dotClass = mon.fainted
-          ? "bg-slate-700 border-slate-600"
+          ? "border-slate-600 bg-slate-700"
           : mon.status !== "NONE"
-            ? "bg-amber-400 border-amber-200"
-            : "bg-emerald-400 border-emerald-200";
+            ? "border-amber-200 bg-amber-400"
+            : "border-emerald-200 bg-emerald-400";
         return (
           <span
             key={mon.teamIndex}
@@ -127,35 +127,38 @@ export function BattleStage({
 
   const myReady = viewerSide === "PLAYER_1" ? state.p1Ready : state.p2Ready;
   const oppReady = viewerSide === "PLAYER_1" ? state.p2Ready : state.p1Ready;
-  const slotCount = state.format === "DOUBLES" ? 2 : 1;
-  const slots = slotCount === 2 ? [0, 1] : [0];
+  const isDoubles = state.format === "DOUBLES";
+  const slots = isDoubles ? [0, 1] : [0];
 
   const isSameRef = (ref: SlotRef | null, side: PlayerSide, slot: number) =>
     ref !== null && ref.side === side && ref.slot === slot;
 
+  const hasFieldConditions =
+    (state.weather && state.weather !== "NONE") ||
+    (state.terrain && state.terrain !== "NONE") ||
+    state.p1Hazards?.stealthRock ||
+    (state.p1Hazards?.spikesLayers ?? 0) > 0 ||
+    (state.p1Hazards?.toxicSpikesLayers ?? 0) > 0 ||
+    state.p1Hazards?.stickyWeb ||
+    state.p2Hazards?.stealthRock ||
+    (state.p2Hazards?.spikesLayers ?? 0) > 0 ||
+    (state.p2Hazards?.toxicSpikesLayers ?? 0) > 0 ||
+    state.p2Hazards?.stickyWeb;
+
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b from-indigo-950/90 via-slate-900/95 to-emerald-950/80 p-4 sm:p-6 shadow-2xl">
-      <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-cyan-400/25 to-transparent" />
+    <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b from-indigo-950/90 via-slate-900/95 to-emerald-950/85 p-3.5 sm:p-5 shadow-2xl">
+      {/* Stadium atmosphere */}
       <div className="pointer-events-none absolute -top-24 left-1/2 h-56 w-96 -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl" />
 
-      {/* Team Status Dots */}
+      {/* Top Roster Status Dots */}
       <div className="relative mb-3 flex flex-wrap items-center justify-between gap-2">
         <TeamDots team={myTeam} label="Your Team" />
         <TeamDots team={oppTeam} label={state.mode === "PVE" ? "CPU Team" : "Foe Team"} />
       </div>
 
       {/* Field Conditions & Hazards HUD */}
-      {(state.weather && state.weather !== "NONE") ||
-      (state.terrain && state.terrain !== "NONE") ||
-      state.p1Hazards?.stealthRock ||
-      (state.p1Hazards?.spikesLayers ?? 0) > 0 ||
-      (state.p1Hazards?.toxicSpikesLayers ?? 0) > 0 ||
-      state.p1Hazards?.stickyWeb ||
-      state.p2Hazards?.stealthRock ||
-      (state.p2Hazards?.spikesLayers ?? 0) > 0 ||
-      (state.p2Hazards?.toxicSpikesLayers ?? 0) > 0 ||
-      state.p2Hazards?.stickyWeb ? (
-        <div className="relative mb-4 flex flex-wrap items-center gap-1.5">
+      {hasFieldConditions ? (
+        <div className="relative mb-3 flex flex-wrap items-center gap-1.5">
           <WeatherBadge weather={state.weather} turns={state.weatherTurns} />
           <TerrainBadge terrain={state.terrain} turns={state.terrainTurns} />
           <HazardPills
@@ -169,57 +172,146 @@ export function BattleStage({
         </div>
       ) : null}
 
-      <div className="relative space-y-6">
-        {/* Opponent Row */}
-        <div
-          className={`grid gap-4 ${
-            slotCount === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
-          }`}
-        >
-          {slots.map((slot) => {
-            const mon = getActiveAtSlot(oppTeam, oppIndices, slot);
-            const canTarget =
-              selectingTarget && mon !== null && !mon.fainted && Boolean(onSelectOpponentSlot);
+      {isDoubles ? (
+        /* 2v2 DOUBLES: Clean 2x2 Battlefield Grid (Zero clipping / Zero HUD overlap) */
+        <div className="relative space-y-4">
+          {/* Opponent Row (HUD neatly above Sprite in each column) */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+            {slots.map((slot) => {
+              const mon = getActiveAtSlot(oppTeam, oppIndices, slot);
+              const canTarget =
+                selectingTarget && mon !== null && !mon.fainted && Boolean(onSelectOpponentSlot);
 
-            return (
-              <div
-                key={`opp-${slot}`}
-                onClick={canTarget ? () => onSelectOpponentSlot?.(slot) : undefined}
-                role={canTarget ? "button" : undefined}
-                tabIndex={canTarget ? 0 : undefined}
-                onKeyDown={
-                  canTarget
-                    ? (e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onSelectOpponentSlot?.(slot);
+              return (
+                <div
+                  key={`opp-${slot}`}
+                  onClick={canTarget ? () => onSelectOpponentSlot?.(slot) : undefined}
+                  role={canTarget ? "button" : undefined}
+                  tabIndex={canTarget ? 0 : undefined}
+                  onKeyDown={
+                    canTarget
+                      ? (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onSelectOpponentSlot?.(slot);
+                          }
                         }
-                      }
-                    : undefined
-                }
-                className={`flex flex-col-reverse items-center justify-between gap-3 rounded-2xl p-2 sm:flex-row sm:items-start transition ${
-                  canTarget
-                    ? "cursor-pointer border-2 border-amber-400 bg-amber-500/10 ring-2 ring-amber-400/40 hover:bg-amber-500/20"
-                    : "border border-transparent"
-                }`}
-              >
-                <div className="w-full max-w-xs space-y-1.5">
-                  {canTarget ? (
-                    <div className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-slate-950">
-                      <Crosshair className="h-3 w-3" />
-                      Target Slot {slot + 1}
-                    </div>
-                  ) : null}
+                      : undefined
+                  }
+                  className={`min-w-0 flex flex-col items-center justify-between gap-2 rounded-2xl border p-2.5 transition ${
+                    canTarget
+                      ? "cursor-pointer border-2 border-amber-400 bg-amber-500/15 ring-2 ring-amber-400/40 hover:bg-amber-500/25"
+                      : "border-slate-800/70 bg-slate-950/30"
+                  }`}
+                >
                   {mon ? (
                     <HealthBar
                       pokemon={mon}
-                      label={
-                        slotCount === 2
-                          ? `${state.mode === "PVE" ? "CPU" : "Foe"} · Slot ${slot + 1}`
-                          : state.mode === "PVE"
-                            ? "CPU Opponent"
-                            : "Opponent"
-                      }
+                      label={`${state.mode === "PVE" ? "CPU" : "Foe"} · Slot ${slot + 1}`}
+                      isReady={state.mode === "PVP" && oppReady}
+                      compact
+                    />
+                  ) : (
+                    <div className="w-full rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 p-3 text-center text-xs text-slate-400">
+                      {state.status === "WAITING_FOR_OPPONENT" ? "Waiting for foe..." : "Empty slot"}
+                    </div>
+                  )}
+
+                  <div className="relative flex flex-col items-center pt-1">
+                    {canTarget ? (
+                      <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-bold text-slate-950 shadow">
+                        <Crosshair className="h-3 w-3" />
+                        Select Target
+                      </span>
+                    ) : null}
+                    {mon ? (
+                      <PokemonSprite
+                        key={`opp-${slot}-${mon.teamIndex}-${mon.speciesId}`}
+                        name={mon.name}
+                        sprites={mon.sprites}
+                        perspective="front"
+                        isAttacking={isSameRef(activeActor, oppSide, slot)}
+                        isHit={isSameRef(hitTarget, oppSide, slot)}
+                        isFainted={mon.currentHp <= 0}
+                        compact
+                      />
+                    ) : (
+                      <div className="flex h-24 w-24 items-center justify-center rounded-full border border-dashed border-slate-700 text-xs text-slate-500">
+                        —
+                      </div>
+                    )}
+                    <div className="h-3.5 w-32 -mt-2 rounded-full border border-indigo-400/25 bg-indigo-500/15 blur-[1px]" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Center Battlefield Horizon */}
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-cyan-400/35 to-transparent" />
+
+          {/* Player Row (Sprite above, HUD cleanly anchored below inside column) */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+            {slots.map((slot) => {
+              const mon = getActiveAtSlot(myTeam, myIndices, slot);
+              const isCommanding =
+                commandingSlot === slot && mon !== null && !mon.fainted;
+
+              return (
+                <div
+                  key={`me-${slot}`}
+                  className={`min-w-0 flex flex-col items-center justify-between gap-2 rounded-2xl border p-2.5 transition ${
+                    isCommanding
+                      ? "border-amber-400/70 bg-amber-500/10 ring-1 ring-amber-400/35"
+                      : "border-slate-800/70 bg-slate-950/30"
+                  }`}
+                >
+                  <div className="relative flex flex-col items-center">
+                    {mon ? (
+                      <PokemonSprite
+                        key={`me-${slot}-${mon.teamIndex}-${mon.speciesId}`}
+                        name={mon.name}
+                        sprites={mon.sprites}
+                        perspective="back"
+                        isAttacking={isSameRef(activeActor, viewerSide, slot)}
+                        isHit={isSameRef(hitTarget, viewerSide, slot)}
+                        isFainted={mon.currentHp <= 0}
+                        compact
+                      />
+                    ) : (
+                      <div className="flex h-24 w-24 items-center justify-center rounded-full border border-dashed border-slate-700 text-xs text-slate-500">
+                        —
+                      </div>
+                    )}
+                    <div className="h-4 w-36 -mt-2.5 rounded-full border border-emerald-400/35 bg-emerald-500/25 blur-[1px]" />
+                  </div>
+
+                  {mon ? (
+                    <HealthBar
+                      pokemon={mon}
+                      label={`You · Slot ${slot + 1}`}
+                      isReady={state.mode === "PVP" && myReady}
+                      compact
+                    />
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        /* 1v1 SINGLES: Classic Diagonal Stadium Layout with Full-Width Breathing Room */
+        <div className="relative space-y-5">
+          {/* Opponent Row: HUD Top-Left, Sprite Top-Right */}
+          {(() => {
+            const oppMon = getActiveAtSlot(oppTeam, oppIndices, 0);
+            return (
+              <div className="flex flex-col-reverse items-center justify-between gap-4 sm:flex-row sm:items-start">
+                <div className="w-full max-w-[290px]">
+                  {oppMon ? (
+                    <HealthBar
+                      pokemon={oppMon}
+                      label={state.mode === "PVE" ? "CPU Opponent" : "Opponent"}
                       isReady={state.mode === "PVP" && oppReady}
                     />
                   ) : (
@@ -231,80 +323,66 @@ export function BattleStage({
                   )}
                 </div>
 
-                <div className="relative flex flex-col items-center shrink-0">
-                  {mon ? (
+                <div className="relative flex flex-col items-center shrink-0 sm:mr-4">
+                  {oppMon ? (
                     <PokemonSprite
-                      key={`opp-${slot}-${mon.teamIndex}-${mon.speciesId}`}
-                      name={mon.name}
-                      sprites={mon.sprites}
+                      key={`opp-0-${oppMon.teamIndex}-${oppMon.speciesId}`}
+                      name={oppMon.name}
+                      sprites={oppMon.sprites}
                       perspective="front"
-                      isAttacking={isSameRef(activeActor, oppSide, slot)}
-                      isHit={isSameRef(hitTarget, oppSide, slot)}
-                      isFainted={mon.currentHp <= 0}
+                      isAttacking={isSameRef(activeActor, oppSide, 0)}
+                      isHit={isSameRef(hitTarget, oppSide, 0)}
+                      isFainted={oppMon.currentHp <= 0}
                     />
                   ) : (
-                    <div className="flex h-28 w-28 items-center justify-center rounded-full border border-dashed border-slate-700 text-xs text-slate-500">
+                    <div className="flex h-32 w-32 items-center justify-center rounded-full border border-dashed border-slate-700 text-xs text-slate-500">
                       —
                     </div>
                   )}
-                  <div className="h-4 w-36 -mt-3 rounded-full bg-emerald-500/20 border border-emerald-400/30 blur-[1px]" />
+                  <div className="h-4 w-40 -mt-3 rounded-full border border-indigo-400/30 bg-indigo-500/20 blur-[1px]" />
                 </div>
               </div>
             );
-          })}
-        </div>
+          })()}
 
-        {/* Player Row */}
-        <div
-          className={`grid gap-4 ${
-            slotCount === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
-          }`}
-        >
-          {slots.map((slot) => {
-            const mon = getActiveAtSlot(myTeam, myIndices, slot);
-            const isCommanding =
-              slotCount === 2 && commandingSlot === slot && mon !== null && !mon.fainted;
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent" />
 
+          {/* Player Row: Sprite Bottom-Left, HUD Bottom-Right */}
+          {(() => {
+            const myMon = getActiveAtSlot(myTeam, myIndices, 0);
             return (
-              <div
-                key={`me-${slot}`}
-                className={`flex flex-col items-center justify-between gap-3 rounded-2xl p-2 sm:flex-row sm:items-end transition ${
-                  isCommanding
-                    ? "border border-amber-400/60 bg-amber-500/5 ring-1 ring-amber-400/30"
-                    : "border border-transparent"
-                }`}
-              >
-                <div className="relative flex flex-col items-center shrink-0">
-                  {mon ? (
+              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-end">
+                <div className="relative flex flex-col items-center shrink-0 sm:ml-4">
+                  {myMon ? (
                     <PokemonSprite
-                      key={`me-${slot}-${mon.teamIndex}-${mon.speciesId}`}
-                      name={mon.name}
-                      sprites={mon.sprites}
+                      key={`me-0-${myMon.teamIndex}-${myMon.speciesId}`}
+                      name={myMon.name}
+                      sprites={myMon.sprites}
                       perspective="back"
-                      isAttacking={isSameRef(activeActor, viewerSide, slot)}
-                      isHit={isSameRef(hitTarget, viewerSide, slot)}
-                      isFainted={mon.currentHp <= 0}
+                      isAttacking={isSameRef(activeActor, viewerSide, 0)}
+                      isHit={isSameRef(hitTarget, viewerSide, 0)}
+                      isFainted={myMon.currentHp <= 0}
                     />
                   ) : (
-                    <div className="flex h-28 w-28 items-center justify-center rounded-full border border-dashed border-slate-700 text-xs text-slate-500">
+                    <div className="flex h-32 w-32 items-center justify-center rounded-full border border-dashed border-slate-700 text-xs text-slate-500">
                       —
                     </div>
                   )}
-                  <div className="h-5 w-40 -mt-3 rounded-full bg-emerald-500/25 border border-emerald-400/35 blur-[1px]" />
+                  <div className="h-5 w-44 -mt-3 rounded-full border border-emerald-400/35 bg-emerald-500/25 blur-[1px]" />
                 </div>
 
-                {mon ? (
+                {myMon ? (
                   <HealthBar
-                    pokemon={mon}
-                    label={slotCount === 2 ? `You · Slot ${slot + 1}` : "You"}
+                    pokemon={myMon}
+                    label="You"
                     isReady={state.mode === "PVP" && myReady}
                   />
                 ) : null}
               </div>
             );
-          })}
+          })()}
         </div>
-      </div>
+      )}
     </div>
   );
 }
