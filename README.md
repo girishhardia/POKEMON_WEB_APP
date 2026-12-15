@@ -72,7 +72,20 @@ npx tsc --noEmit
 npm run build
 ```
 
-### 4. Run Playwright End-to-End Tests
+### 4. Play Over LAN Wi-Fi (Phone / Second Laptop)
+Start both servers bound to `0.0.0.0` (`scripts/start-lan.ps1` prints your shareable `http://<YOUR_LAN_IP>:3000` URL automatically):
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/start-lan.ps1
+```
+Or manually:
+- **Backend:** `cd backend; mvn spring-boot:run` *(binds to `0.0.0.0:8080`, accepts private LAN CORS & WebSocket origins, exposes `GET /api/network/lan-info`)*
+- **Frontend:** `cd frontend; npm run dev:lan` *(runs `next dev -H 0.0.0.0 -p 3000`; client requests automatically target `window.location.hostname:8080`)*
+- If Windows Firewall blocks incoming LAN connections on first run, allow TCP ports `3000` and `8080` on your Private Wi-Fi profile:
+```powershell
+New-NetFirewallRule -DisplayName "PokeSim LAN" -Direction Inbound -Protocol TCP -LocalPort 3000,8080 -Action Allow -Profile Private
+```
+
+### 5. Run Playwright End-to-End Tests
 With backend (`127.0.0.1:8080`) and frontend (`127.0.0.1:3000`) running:
 ```powershell
 cd frontend

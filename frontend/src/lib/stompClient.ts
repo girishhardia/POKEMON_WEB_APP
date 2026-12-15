@@ -1,5 +1,5 @@
 import { Client, IMessage } from "@stomp/stompjs";
-import { WS_BASE } from "@/lib/api";
+import { getWsBase } from "@/lib/api";
 import { TurnResolutionDTO } from "@/types/battle";
 
 export interface BattleSocketCallbacks {
@@ -13,7 +13,7 @@ export function createBattleStompClient(
   callbacks: BattleSocketCallbacks
 ): Client {
   const client = new Client({
-    brokerURL: WS_BASE,
+    brokerURL: getWsBase(),
     reconnectDelay: 2500,
     heartbeatIncoming: 10000,
     heartbeatOutgoing: 10000,

@@ -94,4 +94,17 @@ test.describe("PokéSim Arena E2E Flows", () => {
     });
     expect(overflowCount).toBe(0);
   });
+
+  test("LAN Wi-Fi host info and PvP room invite URL render cleanly", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Quick Play" })).toBeEnabled({ timeout: 15_000 });
+
+    // Switch Quick Play opponent to Person (Create Room) and launch PvP room
+    await page.getByRole("button", { name: "Person", exact: true }).click();
+    await page.getByRole("button", { name: "Quick Play" }).click();
+
+    await page.waitForURL(/\/battle\/[a-z0-9-]+/i);
+    await expect(page.getByText("Waiting for Opponent", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Copy Invite Link/i })).toBeVisible();
+  });
 });

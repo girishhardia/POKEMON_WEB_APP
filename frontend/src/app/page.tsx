@@ -3,11 +3,14 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bot, History, Sparkles, Swords, Users, Zap } from "lucide-react";
+import { Bot, Check, Copy, History, Sparkles, Swords, Users, Wifi, Zap } from "lucide-react";
 import {
+  copyTextWithFallback,
   createBattle,
   fetchAllPokemon,
+  fetchLanInfo,
   joinBattle,
+  LanInfoDTO,
   pickRandomTeamIds,
   saveBattleSession,
 } from "@/lib/api";
@@ -30,6 +33,8 @@ function LandingContent() {
   const [roomCode, setRoomCode] = useState("");
   const [startingQuick, setStartingQuick] = useState(false);
   const [quickError, setQuickError] = useState<string | null>(null);
+  const [lanInfo, setLanInfo] = useState<LanInfoDTO | null>(null);
+  const [copiedLan, setCopiedLan] = useState(false);
 
   useEffect(() => {
     const joinParam = searchParams.get("join");
@@ -56,6 +61,14 @@ function LandingContent() {
             : "Could not reach backend catalog API."
         );
         setLoading(false);
+      });
+    fetchLanInfo()
+      .then((info) => {
+        if (!active) return;
+        setLanInfo(info);
+      })
+      .catch(() => {
+        // ignore optional LAN info failure
       });
     return () => {
       active = false;
@@ -123,7 +136,7 @@ function LandingContent() {
             Jump straight into a 6-Pokémon battle with a random squad, or build
             custom Gen 1–9 teams with Abilities, Held Items, Natures &amp; EVs.
           </p>
-          <div className="mt-3 flex justify-center">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
             <Link
               href="/history"
               className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900/80 px-3.5 py-1 text-xs font-semibold text-slate-300 hover:border-amber-400/50 hover:text-amber-200"
@@ -131,6 +144,28 @@ function LandingContent() {
               <History className="h-3.5 w-3.5" />
               View Match History
             </Link>
+            {lanInfo?.primaryFrontendUrl ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  const ok = await copyTextWithFallback(lanInfo.primaryFrontendUrl!);
+                  if (ok) {
+                    setCopiedLan(true);
+                    setTimeout(() => setCopiedLan(false), 1800);
+                  }
+                }}
+                title="Copy Wi-Fi LAN URL to play from another device on the same network"
+                className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-500/10 px-3.5 py-1 text-xs font-semibold text-sky-200 hover:bg-sky-500/20"
+              >
+                <Wifi className="h-3.5 w-3.5 text-sky-300" />
+                <span>LAN Wi-Fi: {lanInfo.primaryFrontendUrl}</span>
+                {copiedLan ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 text-sky-300" />
+                )}
+              </button>
+            ) : null}
           </div>
         </header>
 
