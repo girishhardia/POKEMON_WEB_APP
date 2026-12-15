@@ -117,6 +117,27 @@ export function HealthBar({ pokemon, label, isReady }: HealthBarProps) {
         </div>
       </div>
 
+      {(pokemon.abilityId || pokemon.itemId) ? (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {pokemon.abilityId ? (
+            <span className="rounded border border-indigo-400/30 bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-200">
+              {pokemon.abilityId.replace(/-/g, " ")}
+            </span>
+          ) : null}
+          {pokemon.itemId ? (
+            <span
+              className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
+                pokemon.itemConsumed
+                  ? "border-slate-700 bg-slate-900 text-slate-500 line-through"
+                  : "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
+              }`}
+            >
+              {pokemon.itemId.replace(/-/g, " ")}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
       {activeStages.length > 0 ? (
         <div className="mt-2 flex flex-wrap gap-1">
           {activeStages.map(([stat, stage]) => (

@@ -19,7 +19,13 @@ export type PokemonType =
   | "FAIRY";
 
 export type MoveCategory = "PHYSICAL" | "SPECIAL" | "STATUS";
-export type MoveTargetScope = "SINGLE_OPPONENT" | "ALL_OPPONENTS" | "ALL_OTHERS" | "SELF";
+export type MoveTargetScope =
+  | "SINGLE_OPPONENT"
+  | "ALL_OPPONENTS"
+  | "ALL_OTHERS"
+  | "SELF"
+  | "OPPONENT_SIDE"
+  | "FIELD";
 export type StatusCondition =
   | "NONE"
   | "BURN"
@@ -37,6 +43,17 @@ export type BattleStatus =
   | "IN_PROGRESS"
   | "AWAITING_FORCED_SWITCH"
   | "FINISHED";
+
+export type Weather = "NONE" | "SUN" | "RAIN" | "SANDSTORM" | "SNOW";
+export type Terrain = "NONE" | "ELECTRIC" | "GRASSY" | "PSYCHIC" | "MISTY";
+export type HazardType = "STEALTH_ROCK" | "SPIKES" | "TOXIC_SPIKES" | "STICKY_WEB";
+
+export interface SideHazardsDTO {
+  stealthRock: boolean;
+  spikesLayers: number;
+  toxicSpikesLayers: number;
+  stickyWeb: boolean;
+}
 
 export interface StatBlock {
   hp: number;
@@ -71,11 +88,72 @@ export interface StarterCatalogItem {
   id: string;
   dexNumber: number;
   name: string;
+  generation?: number;
   types: PokemonType[];
   baseStats: StatBlock;
   level50Stats: StatBlock;
+  abilities?: string[];
+  hasEvolution?: boolean;
   sprites: SpriteSet;
   moves: CatalogMove[];
+}
+
+export interface AbilityCatalogItem {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface ItemCatalogItem {
+  id: string;
+  name: string;
+  description: string;
+  consumable: boolean;
+}
+
+export interface PokemonConfigDTO {
+  speciesId: string;
+  abilityId?: string | null;
+  itemId?: string | null;
+  nature?: string | null;
+  ivs?: StatBlock | null;
+  evs?: StatBlock | null;
+}
+
+export interface TeamPresetDTO {
+  id: string;
+  name: string;
+  format: BattleFormat;
+  slots: PokemonConfigDTO[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TeamMemberSummaryDTO {
+  speciesId: string;
+  name: string;
+  remainingHp: number;
+  maxHp: number;
+  fainted: boolean;
+  abilityId?: string | null;
+  itemId?: string | null;
+  nature?: string | null;
+}
+
+export interface BattleHistorySummaryDTO {
+  battleId: string;
+  mode: BattleMode;
+  format: BattleFormat;
+  winnerSide: PlayerSide | null;
+  reason: string | null;
+  turnsPlayed: number;
+  p1Team: TeamMemberSummaryDTO[];
+  p2Team: TeamMemberSummaryDTO[];
+  completedAt: string;
+}
+
+export interface BattleHistoryDetailDTO extends BattleHistorySummaryDTO {
+  events: BattleEventDTO[];
 }
 
 export interface MoveSlotDTO {
@@ -105,6 +183,10 @@ export interface PokemonStateDTO {
   confused?: boolean;
   mustRecharge?: boolean;
   chargingMoveIndex?: number | null;
+  abilityId?: string | null;
+  itemId?: string | null;
+  itemConsumed?: boolean;
+  nature?: string | null;
   stages: Partial<Record<StatType, number>>;
   sprites: SpriteSet;
   moves: MoveSlotDTO[];
@@ -122,6 +204,12 @@ export interface BattleStateDTO {
   p2Ready: boolean;
   p1NeedsSwitch: boolean;
   p2NeedsSwitch: boolean;
+  weather?: Weather;
+  weatherTurns?: number;
+  terrain?: Terrain;
+  terrainTurns?: number;
+  p1Hazards?: SideHazardsDTO;
+  p2Hazards?: SideHazardsDTO;
   p1ActiveIndices: (number | null)[];
   p2ActiveIndices: (number | null)[];
   p1Team: PokemonStateDTO[];
@@ -137,6 +225,7 @@ export interface BattleResponseDTO {
   side: PlayerSide;
   playerToken: string;
   battleState: BattleStateDTO;
+  initialEvents?: BattleEventDTO[];
 }
 
 export interface ActionInputDTO {
@@ -170,7 +259,12 @@ export type BattleEventType =
   | "VOLATILE_CURED"
   | "STATUS_DAMAGE"
   | "POKEMON_FAINTED"
-  | "BATTLE_ENDED";
+  | "BATTLE_ENDED"
+  | "WEATHER_CHANGED"
+  | "TERRAIN_CHANGED"
+  | "HAZARD_CHANGED"
+  | "ABILITY_TRIGGERED"
+  | "ITEM_TRIGGERED";
 
 export interface BattleEventDTO {
   type: BattleEventType;
@@ -196,6 +290,14 @@ export interface BattleEventDTO {
   volatileStatus?: string;
   winnerSide?: PlayerSide;
   reason?: string;
+  weather?: Weather;
+  terrain?: Terrain;
+  hazard?: HazardType;
+  layers?: number;
+  added?: boolean;
+  abilityName?: string;
+  itemName?: string;
+  detail?: string;
 }
 
 export interface TurnResolutionDTO {

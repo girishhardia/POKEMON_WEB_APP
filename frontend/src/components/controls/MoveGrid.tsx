@@ -1,10 +1,11 @@
 "use client";
 
-import { MoveSlotDTO } from "@/types/battle";
-import { getTypeTheme } from "@/lib/typeColors";
+import { MoveSlotDTO, PokemonType } from "@/types/battle";
+import { getTypeEffectiveness, getTypeTheme } from "@/lib/typeColors";
 
 interface MoveGridProps {
   moves: MoveSlotDTO[];
+  defenderTypes?: PokemonType[];
   mustRecharge?: boolean;
   chargingMoveIndex?: number | null;
   disabled: boolean;
@@ -12,8 +13,35 @@ interface MoveGridProps {
   onSelectMove: (index: number) => void;
 }
 
+function EffectivenessBadge({
+  move,
+  defenderTypes,
+}: {
+  move: MoveSlotDTO;
+  defenderTypes?: PokemonType[];
+}) {
+  if (move.category === "STATUS" || !defenderTypes || defenderTypes.length === 0) {
+    return null;
+  }
+  const eff = getTypeEffectiveness(move.type, defenderTypes);
+  if (eff === 1) return null;
+  const label = eff === 4 ? "4×" : eff === 2 ? "2×" : eff === 0.5 ? "0.5×" : eff === 0.25 ? "0.25×" : "0×";
+  const cls =
+    eff >= 2
+      ? "bg-emerald-400 text-slate-950"
+      : eff === 0
+        ? "bg-rose-900/90 text-rose-200"
+        : "bg-slate-950/75 text-amber-200";
+  return (
+    <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-extrabold ${cls}`}>
+      {label}
+    </span>
+  );
+}
+
 export function MoveGrid({
   moves,
+  defenderTypes,
   mustRecharge = false,
   chargingMoveIndex = null,
   disabled,
@@ -68,49 +96,50 @@ export function MoveGrid({
         </button>
       ) : (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-        {moves.map((move, idx) => {
-          const theme = getTypeTheme(move.type);
-          const outOfPp = move.currentPp <= 0;
-          const isDisabled = disabled || outOfPp;
-          return (
-            <button
-              key={move.id}
-              type="button"
-              disabled={isDisabled}
-              onClick={() => onSelectMove(idx)}
-              title={move.description}
-              className={`group flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${theme.bg} ${theme.border} ${theme.text} shadow-md ${theme.glow} disabled:cursor-not-allowed disabled:opacity-45`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-base font-bold tracking-tight">{move.name}</span>
-                <div className="flex items-center gap-1">
-                  {move.targetScope === "ALL_OPPONENTS" ? (
-                    <span className="rounded bg-black/25 px-1.5 py-0.5 font-mono text-[10px] font-semibold">
-                      ALL FOES
+          {moves.map((move, idx) => {
+            const theme = getTypeTheme(move.type);
+            const outOfPp = move.currentPp <= 0;
+            const isDisabled = disabled || outOfPp;
+            return (
+              <button
+                key={move.id}
+                type="button"
+                disabled={isDisabled}
+                onClick={() => onSelectMove(idx)}
+                title={move.description}
+                className={`group flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${theme.bg} ${theme.border} ${theme.text} shadow-md ${theme.glow} disabled:cursor-not-allowed disabled:opacity-45`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-base font-bold tracking-tight">{move.name}</span>
+                  <div className="flex items-center gap-1">
+                    <EffectivenessBadge move={move} defenderTypes={defenderTypes} />
+                    {move.targetScope === "ALL_OPPONENTS" ? (
+                      <span className="rounded bg-black/25 px-1.5 py-0.5 font-mono text-[10px] font-semibold">
+                        ALL FOES
+                      </span>
+                    ) : move.targetScope === "ALL_OTHERS" ? (
+                      <span className="rounded bg-black/25 px-1.5 py-0.5 font-mono text-[10px] font-semibold">
+                        ALL FIELD
+                      </span>
+                    ) : null}
+                    <span className="rounded bg-black/25 px-2 py-0.5 font-mono text-[11px] font-semibold">
+                      {move.type}
                     </span>
-                  ) : move.targetScope === "ALL_OTHERS" ? (
-                    <span className="rounded bg-black/25 px-1.5 py-0.5 font-mono text-[10px] font-semibold">
-                      ALL FIELD
-                    </span>
-                  ) : null}
-                  <span className="rounded bg-black/25 px-2 py-0.5 font-mono text-[11px] font-semibold">
-                    {move.type}
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center justify-between font-mono text-xs opacity-90">
+                  <span>
+                    {move.category}
+                    {move.power > 0 ? ` · PWR ${move.power}` : " · STATUS"}
+                    {move.accuracy ? ` · ${move.accuracy}%` : " · —"}
+                  </span>
+                  <span>
+                    PP {move.currentPp}/{move.maxPp}
                   </span>
                 </div>
-              </div>
-              <div className="mt-2 flex items-center justify-between font-mono text-xs opacity-90">
-                <span>
-                  {move.category}
-                  {move.power > 0 ? ` · PWR ${move.power}` : " · STATUS"}
-                  {move.accuracy ? ` · ${move.accuracy}%` : " · —"}
-                </span>
-                <span>
-                  PP {move.currentPp}/{move.maxPp}
-                </span>
-              </div>
-            </button>
-          );
-        })}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

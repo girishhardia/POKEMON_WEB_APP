@@ -41,6 +41,12 @@ public class BattleDtoMapper {
                 session.getPendingActions(PlayerSide.PLAYER_2) != null || session.getPendingForcedSwitches(PlayerSide.PLAYER_2) != null,
                 state.needsForcedSwitch(PlayerSide.PLAYER_1),
                 state.needsForcedSwitch(PlayerSide.PLAYER_2),
+                state.getWeather(),
+                state.getWeatherTurns(),
+                state.getTerrain(),
+                state.getTerrainTurns(),
+                SideHazardsDTO.from(state.getHazards(PlayerSide.PLAYER_1)),
+                SideHazardsDTO.from(state.getHazards(PlayerSide.PLAYER_2)),
                 p1Indices,
                 p2Indices,
                 p1Team,
@@ -79,6 +85,10 @@ public class BattleDtoMapper {
                 pokemon.isConfused(),
                 pokemon.isMustRecharge(),
                 pokemon.getChargingMoveIndex(),
+                pokemon.getAbilityId(),
+                pokemon.getItemId(),
+                pokemon.isItemConsumed(),
+                pokemon.getNature() != null ? pokemon.getNature().name() : "HARDY",
                 pokemon.getStages().asMap(),
                 sprites,
                 moves
@@ -153,6 +163,21 @@ public class BattleDtoMapper {
         }
         if (event instanceof BattleEvent.BattleEnded e) {
             return new BattleEventDTO("BATTLE_ENDED", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, e.winnerSide(), e.reason());
+        }
+        if (event instanceof BattleEvent.WeatherChanged e) {
+            return new BattleEventDTO("WEATHER_CHANGED", null, null, null, null, null, null, null, null, null, null, e.turns(), null, null, null, null, null, null, null, null, null, null, e.sourceName(), e.weather(), null, null, null, null, null, null, null);
+        }
+        if (event instanceof BattleEvent.TerrainChanged e) {
+            return new BattleEventDTO("TERRAIN_CHANGED", null, null, null, null, null, null, null, null, null, null, e.turns(), null, null, null, null, null, null, null, null, null, null, e.sourceName(), null, e.terrain(), null, null, null, null, null, null);
+        }
+        if (event instanceof BattleEvent.HazardChanged e) {
+            return new BattleEventDTO("HAZARD_CHANGED", null, null, null, e.targetSide(), null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, e.sourceName(), null, null, e.hazard(), e.layers(), e.added(), null, null, null);
+        }
+        if (event instanceof BattleEvent.AbilityTriggered e) {
+            return new BattleEventDTO("ABILITY_TRIGGERED", null, e.side(), e.slot(), null, null, null, e.pokemonName(), null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, e.abilityName(), null, e.detail());
+        }
+        if (event instanceof BattleEvent.ItemTriggered e) {
+            return new BattleEventDTO("ITEM_TRIGGERED", null, e.side(), e.slot(), null, null, null, e.pokemonName(), null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, e.itemName(), e.detail());
         }
         throw new IllegalStateException("Unhandled battle event: " + event);
     }

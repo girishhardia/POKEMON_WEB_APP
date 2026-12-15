@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatBattleEvent } from "../eventFormatter";
+import { getTypeEffectiveness } from "../typeColors";
 
 describe("formatBattleEvent", () => {
   const names = { PLAYER_1: "Charmander", PLAYER_2: "Bulbasaur" };
@@ -65,5 +66,59 @@ describe("formatBattleEvent", () => {
       names
     );
     expect(inEntry.text).toBe("Foe sent out Squirtle!");
+  });
+
+  it("formats weather, terrain, hazard, ability, and item events", () => {
+    expect(
+      formatBattleEvent({ type: "WEATHER_CHANGED", weather: "RAIN" }, "PLAYER_1", names).text
+    ).toContain("rain");
+
+    expect(
+      formatBattleEvent({ type: "TERRAIN_CHANGED", terrain: "ELECTRIC" }, "PLAYER_1", names).text
+    ).toContain("electric current");
+
+    expect(
+      formatBattleEvent(
+        { type: "HAZARD_CHANGED", targetSide: "PLAYER_2", hazard: "STEALTH_ROCK", added: true },
+        "PLAYER_1",
+        names
+      ).text
+    ).toContain("Pointed stones");
+
+    expect(
+      formatBattleEvent(
+        {
+          type: "ABILITY_TRIGGERED",
+          actorSide: "PLAYER_1",
+          pokemonName: "Gyarados",
+          abilityName: "Intimidate",
+          detail: "cuts Attack!",
+        },
+        "PLAYER_1",
+        names
+      ).text
+    ).toContain("[Intimidate]");
+
+    expect(
+      formatBattleEvent(
+        {
+          type: "ITEM_TRIGGERED",
+          actorSide: "PLAYER_2",
+          pokemonName: "Snorlax",
+          itemName: "Leftovers",
+          detail: "restored HP!",
+        },
+        "PLAYER_1",
+        names
+      ).text
+    ).toContain("[Leftovers]");
+  });
+
+  it("computes accurate type effectiveness multipliers", () => {
+    expect(getTypeEffectiveness("ROCK", ["FIRE", "FLYING"])).toBe(4);
+    expect(getTypeEffectiveness("GROUND", ["ELECTRIC", "FLYING"])).toBe(0);
+    expect(getTypeEffectiveness("ICE", ["DRAGON", "GROUND"])).toBe(4);
+    expect(getTypeEffectiveness("FIRE", ["WATER", "DRAGON"])).toBe(0.25);
+    expect(getTypeEffectiveness("ELECTRIC", ["WATER"])).toBe(2);
   });
 });

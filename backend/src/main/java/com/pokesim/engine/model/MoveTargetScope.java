@@ -4,5 +4,7 @@ public enum MoveTargetScope {
     SINGLE_OPPONENT,
     ALL_OPPONENTS,
     ALL_OTHERS,
-    SELF
+    SELF,
+    OPPONENT_SIDE,
+    FIELD
 }

@@ -3,33 +3,60 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowLeft, BookmarkPlus, History, Sparkles, Trash2 } from "lucide-react";
 import {
   createBattle,
+  deleteTeamPreset,
+  fetchAbilities,
   fetchAllPokemon,
+  fetchItems,
+  fetchSavedTeams,
   joinBattle,
   pickRandomTeamIds,
   saveBattleSession,
+  saveTeamPreset,
 } from "@/lib/api";
-import { BattleFormat, StarterCatalogItem } from "@/types/battle";
+import {
+  AbilityCatalogItem,
+  BattleFormat,
+  ItemCatalogItem,
+  PokemonConfigDTO,
+  StarterCatalogItem,
+  TeamPresetDTO,
+} from "@/types/battle";
 import { PokemonPicker } from "@/components/lobby/PokemonPicker";
 import { TeamDock } from "@/components/lobby/TeamDock";
+import { CompetitiveSlotEditor } from "@/components/lobby/CompetitiveSlotEditor";
 import {
   LobbyActionMode,
   ModeSelector,
 } from "@/components/lobby/ModeSelector";
+
+function defaultConfig(speciesId: string, abilities?: string[]): PokemonConfigDTO {
+  return {
+    speciesId,
+    abilityId: abilities && abilities.length > 0 ? abilities[0] : null,
+    itemId: null,
+    nature: "HARDY",
+    ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+  };
+}
 
 function SelectContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const [pokemonList, setPokemonList] = useState<StarterCatalogItem[]>([]);
+  const [abilities, setAbilities] = useState<AbilityCatalogItem[]>([]);
+  const [items, setItems] = useState<ItemCatalogItem[]>([]);
+  const [savedTeams, setSavedTeams] = useState<TeamPresetDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [format, setFormat] = useState<BattleFormat>("SINGLES");
-  const [teamIds, setTeamIds] = useState<(string | null)[]>([
-    "charmander",
+  const [teamConfigs, setTeamConfigs] = useState<(PokemonConfigDTO | null)[]>([
+    defaultConfig("charmander", ["blaze"]),
     null,
     null,
     null,
@@ -38,6 +65,9 @@ function SelectContent() {
   ]);
   const [focusedSlot, setFocusedSlot] = useState<number>(1);
   const [inspectedId, setInspectedId] = useState<string>("charmander");
+
+  const [teamNameInput, setTeamNameInput] = useState("");
+  const [savingTeam, setSavingTeam] = useState(false);
 
   const [actionMode, setActionMode] = useState<LobbyActionMode>("PVE");
   const [roomCode, setRoomCode] = useState("");
@@ -64,10 +94,18 @@ function SelectContent() {
 
   useEffect(() => {
     let active = true;
-    fetchAllPokemon()
-      .then((data) => {
+    Promise.all([
+      fetchAllPokemon(),
+      fetchAbilities(),
+      fetchItems(),
+      fetchSavedTeams().catch(() => [] as TeamPresetDTO[]),
+    ])
+      .then(([pokes, abs, its, teams]) => {
         if (!active) return;
-        setPokemonList(data);
+        setPokemonList(pokes);
+        setAbilities(abs);
+        setItems(its);
+        setSavedTeams(teams);
         setLoading(false);
       })
       .catch((err: unknown) => {
@@ -89,21 +127,27 @@ function SelectContent() {
     [pokemonList]
   );
 
+  const teamIds = useMemo(
+    () => teamConfigs.map((c) => c?.speciesId ?? null),
+    [teamConfigs]
+  );
+
   const handleSelectPokemon = (id: string) => {
     setInspectedId(id);
-    setTeamIds((prev) => {
+    const sp = pokemonById.get(id);
+    setTeamConfigs((prev) => {
       const next = [...prev];
-      const targetSlot = next[focusedSlot] === null ? focusedSlot : next.indexOf(null);
-      const writeIdx = targetSlot !== -1 ? targetSlot : focusedSlot;
-      next[writeIdx] = id;
+      const emptyIdx = next.indexOf(null);
+      const writeIdx = next[focusedSlot] === null ? focusedSlot : (emptyIdx !== -1 ? emptyIdx : focusedSlot);
+      next[writeIdx] = defaultConfig(id, sp?.abilities);
       const nextEmpty = next.indexOf(null);
-      setFocusedSlot(nextEmpty !== -1 ? nextEmpty : (writeIdx + 1) % 6);
+      setFocusedSlot(nextEmpty !== -1 ? nextEmpty : writeIdx);
       return next;
     });
   };
 
   const handleRemoveSlot = (slot: number) => {
-    setTeamIds((prev) => {
+    setTeamConfigs((prev) => {
       const next = [...prev];
       next[slot] = null;
       return next;
@@ -113,7 +157,9 @@ function SelectContent() {
 
   const handleRandomSix = () => {
     const randomSix = pickRandomTeamIds(pokemonList, 6);
-    setTeamIds(randomSix);
+    setTeamConfigs(
+      randomSix.map((id) => defaultConfig(id, pokemonById.get(id)?.abilities))
+    );
     if (randomSix[0]) setInspectedId(randomSix[0]);
     setFocusedSlot(0);
   };
@@ -125,13 +171,55 @@ function SelectContent() {
       6
     );
     let cursor = 0;
-    setTeamIds((prev) =>
-      prev.map((slot) => (slot ? slot : pool[cursor++] ?? pokemonList[0]?.id ?? null))
+    setTeamConfigs((prev) =>
+      prev.map((slot) => {
+        if (slot) return slot;
+        const pick = pool[cursor++] ?? pokemonList[0]?.id;
+        return pick ? defaultConfig(pick, pokemonById.get(pick)?.abilities) : null;
+      })
     );
   };
 
-  const finalTeamIds = teamIds.filter((id): id is string => Boolean(id));
-  const teamReady = finalTeamIds.length === 6;
+  const finalTeamConfigs = teamConfigs.filter((c): c is PokemonConfigDTO => Boolean(c));
+  const teamReady = finalTeamConfigs.length === 6;
+
+  const handleSavePreset = async () => {
+    if (!teamReady || !teamNameInput.trim()) return;
+    setSavingTeam(true);
+    setSubmitError(null);
+    try {
+      const saved = await saveTeamPreset({
+        name: teamNameInput.trim(),
+        format,
+        slots: finalTeamConfigs,
+      });
+      setSavedTeams((prev) => [saved, ...prev]);
+      setTeamNameInput("");
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to save team.");
+    } finally {
+      setSavingTeam(false);
+    }
+  };
+
+  const handleLoadPreset = (preset: TeamPresetDTO) => {
+    setFormat(preset.format);
+    const padded: (PokemonConfigDTO | null)[] = Array.from({ length: 6 }, (_, i) =>
+      preset.slots[i] ?? null
+    );
+    setTeamConfigs(padded);
+    if (padded[0]) setInspectedId(padded[0].speciesId);
+    setFocusedSlot(0);
+  };
+
+  const handleDeletePreset = async (id: string) => {
+    try {
+      await deleteTeamPreset(id);
+      setSavedTeams((prev) => prev.filter((t) => t.id !== id));
+    } catch {
+      // ignore
+    }
+  };
 
   const handleStart = async () => {
     if (!teamReady) return;
@@ -142,12 +230,12 @@ function SelectContent() {
         actionMode === "PVP_JOIN"
           ? await joinBattle({
               roomCode: roomCode.trim().toUpperCase(),
-              teamIds: finalTeamIds,
+              teamConfigs: finalTeamConfigs,
             })
           : await createBattle({
               mode: actionMode === "PVE" ? "PVE" : "PVP",
               format,
-              teamIds: finalTeamIds,
+              teamConfigs: finalTeamConfigs,
               opponentStarterId:
                 actionMode === "PVE" && opponentPokemonId
                   ? opponentPokemonId
@@ -171,19 +259,33 @@ function SelectContent() {
     }
   };
 
+  const focusedConfig = teamConfigs[focusedSlot] ?? null;
+  const focusedSpecies = focusedConfig
+    ? pokemonById.get(focusedConfig.speciesId) ?? null
+    : null;
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:border-slate-600 hover:text-white"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Home
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:border-slate-600 hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Home
+          </Link>
+          <Link
+            href="/history"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:border-slate-600 hover:text-white"
+          >
+            <History className="h-3.5 w-3.5" />
+            Match History
+          </Link>
+        </div>
         <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-300">
           <Sparkles className="h-3.5 w-3.5" />
-          6-Pokémon Team Builder
+          Gen 1–9 Competitive Builder
         </div>
       </div>
 
@@ -192,8 +294,8 @@ function SelectContent() {
           Build Your 6-Pokémon Team
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          Pick 6 Kanto Pokémon (or click Auto-Fill / Random 6), then select 1v1
-          Singles or 2v2 Doubles.
+          Draft 6 Pokémon across Gen 1–9, tune Abilities, Held Items, Natures &amp; EVs,
+          and save your squad for 1v1 or 2v2 battles.
         </p>
       </header>
 
@@ -228,6 +330,78 @@ function SelectContent() {
             onAutoFill={handleAutoFill}
           />
 
+          <CompetitiveSlotEditor
+            slotIndex={focusedSlot}
+            species={focusedSpecies}
+            config={focusedConfig}
+            abilities={abilities}
+            items={items}
+            onChange={(updated) =>
+              setTeamConfigs((prev) =>
+                prev.map((c, idx) => (idx === focusedSlot ? updated : c))
+              )
+            }
+          />
+
+          {/* Saved Team Presets Bar */}
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                Saved Squad Presets ({savedTeams.length})
+              </span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={teamNameInput}
+                  onChange={(e) => setTeamNameInput(e.target.value)}
+                  placeholder="Squad name..."
+                  maxLength={50}
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={!teamReady || !teamNameInput.trim() || savingTeam}
+                  onClick={() => void handleSavePreset()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <BookmarkPlus className="h-3.5 w-3.5" />
+                  Save Team
+                </button>
+              </div>
+            </div>
+
+            {savedTeams.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {savedTeams.map((preset) => (
+                  <div
+                    key={preset.id}
+                    className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleLoadPreset(preset)}
+                      className="font-semibold text-amber-200 hover:text-amber-100"
+                    >
+                      {preset.name} ({preset.format === "DOUBLES" ? "2v2" : "1v1"})
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete preset ${preset.name}`}
+                      onClick={() => void handleDeletePreset(preset.id)}
+                      className="text-slate-500 hover:text-rose-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">
+                No saved presets yet. Fill all 6 slots and enter a name to save one!
+              </p>
+            )}
+          </div>
+
           <section aria-label="Pokémon selection">
             <PokemonPicker
               pokemon={pokemonList}
@@ -255,7 +429,7 @@ function SelectContent() {
               starters={pokemonList}
               teamReady={teamReady}
               submitting={submitting}
-              onSubmit={() => void handleStart()}
+              onSubmit={handleStart}
               error={submitError}
             />
           </section>
@@ -265,12 +439,12 @@ function SelectContent() {
   );
 }
 
-export default function SelectPokemonPage() {
+export default function SelectPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-12 text-center text-slate-400">
-          Loading Kanto Pokédex...
+        <div className="mx-auto max-w-6xl px-4 py-16 text-center text-slate-400">
+          Loading Team Builder...
         </div>
       }
     >

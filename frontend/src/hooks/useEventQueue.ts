@@ -241,6 +241,22 @@ export function useEventQueue(
         );
       }
 
+      if (event.type === "WEATHER_CHANGED" && event.weather) {
+        commitState((prev) => ({
+          ...prev,
+          weather: event.weather,
+          weatherTurns: event.amount ?? 0,
+        }));
+      }
+
+      if (event.type === "TERRAIN_CHANGED" && event.terrain) {
+        commitState((prev) => ({
+          ...prev,
+          terrain: event.terrain,
+          terrainTurns: event.amount ?? 0,
+        }));
+      }
+
       if (
         event.type === "STAT_CHANGED" &&
         event.targetSide &&

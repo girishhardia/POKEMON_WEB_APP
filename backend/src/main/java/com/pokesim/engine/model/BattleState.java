@@ -13,6 +13,12 @@ public class BattleState {
     private BattleStatus status;
     private int turnNumber;
     private PlayerSide winner;
+    private Weather weather = Weather.NONE;
+    private int weatherTurns;
+    private Terrain terrain = Terrain.NONE;
+    private int terrainTurns;
+    private final SideHazards p1Hazards = new SideHazards();
+    private final SideHazards p2Hazards = new SideHazards();
 
     public BattleState(String battleId, PokemonInstance player1Pokemon, PokemonInstance player2Pokemon) {
         this(
@@ -210,5 +216,63 @@ public class BattleState {
 
     public void setWinner(PlayerSide winner) {
         this.winner = winner;
+    }
+
+    public Weather getWeather() {
+        return weather;
+    }
+
+    public int getWeatherTurns() {
+        return weatherTurns;
+    }
+
+    public void setWeather(Weather weather, int turns) {
+        this.weather = weather == null ? Weather.NONE : weather;
+        this.weatherTurns = this.weather == Weather.NONE ? 0 : Math.max(0, turns);
+    }
+
+    public boolean decrementWeather() {
+        if (weather == Weather.NONE) {
+            return false;
+        }
+        if (weatherTurns > 0) {
+            weatherTurns--;
+            if (weatherTurns == 0) {
+                weather = Weather.NONE;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public Terrain getTerrain() {
+        return terrain;
+    }
+
+    public int getTerrainTurns() {
+        return terrainTurns;
+    }
+
+    public void setTerrain(Terrain terrain, int turns) {
+        this.terrain = terrain == null ? Terrain.NONE : terrain;
+        this.terrainTurns = this.terrain == Terrain.NONE ? 0 : Math.max(0, turns);
+    }
+
+    public boolean decrementTerrain() {
+        if (terrain == Terrain.NONE) {
+            return false;
+        }
+        if (terrainTurns > 0) {
+            terrainTurns--;
+            if (terrainTurns == 0) {
+                terrain = Terrain.NONE;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public SideHazards getHazards(PlayerSide side) {
+        return side == PlayerSide.PLAYER_1 ? p1Hazards : p2Hazards;
     }
 }

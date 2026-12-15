@@ -1,11 +1,13 @@
 package com.pokesim.battle;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
+@ConditionalOnProperty(name = "app.session-store", havingValue = "memory", matchIfMissing = true)
 public class InMemoryBattleSessionStore implements BattleSessionStore {
     private final ConcurrentHashMap<String, BattleSession> byId = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, String> idByRoomCode = new ConcurrentHashMap<>();

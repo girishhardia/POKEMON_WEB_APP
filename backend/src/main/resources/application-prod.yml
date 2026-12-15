@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:pokesim}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER:pokesim}
+    password: ${DB_PASSWORD:pokesim}
+  autoconfigure:
+    exclude: []
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+app:
+  session-store: ${SESSION_STORE:redis}

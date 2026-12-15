@@ -28,8 +28,22 @@ const FILTER_TYPES: ("ALL" | PokemonType)[] = [
   "GHOST",
   "ICE",
   "DRAGON",
+  "DARK",
   "STEEL",
   "FAIRY",
+];
+
+const GEN_FILTERS: { gen: number | "ALL"; label: string }[] = [
+  { gen: "ALL", label: "All Gens" },
+  { gen: 1, label: "Gen 1" },
+  { gen: 2, label: "Gen 2" },
+  { gen: 3, label: "Gen 3" },
+  { gen: 4, label: "Gen 4" },
+  { gen: 5, label: "Gen 5" },
+  { gen: 6, label: "Gen 6" },
+  { gen: 7, label: "Gen 7" },
+  { gen: 8, label: "Gen 8" },
+  { gen: 9, label: "Gen 9" },
 ];
 
 export function PokemonPicker({
@@ -39,10 +53,14 @@ export function PokemonPicker({
 }: PokemonPickerProps) {
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"ALL" | PokemonType>("ALL");
+  const [genFilter, setGenFilter] = useState<number | "ALL">("ALL");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return pokemon.filter((p) => {
+      const matchesGen =
+        genFilter === "ALL" || (p.generation ?? 1) === genFilter;
+      if (!matchesGen) return false;
       const matchesType =
         typeFilter === "ALL" || p.types.includes(typeFilter);
       if (!matchesType) return false;
@@ -55,7 +73,7 @@ export function PokemonPicker({
         dexStr.includes(q)
       );
     });
-  }, [pokemon, query, typeFilter]);
+  }, [pokemon, query, typeFilter, genFilter]);
 
   const selected = useMemo(
     () => pokemon.find((p) => p.id === selectedId) ?? pokemon[0] ?? null,
@@ -63,14 +81,15 @@ export function PokemonPicker({
   );
 
   const pickRandom = () => {
-    if (pokemon.length === 0) return;
-    const pick = pokemon[Math.floor(Math.random() * pokemon.length)];
+    const pool = filtered.length > 0 ? filtered : pokemon;
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
     onSelect(pick.id);
   };
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* Left: Search + Type Filter + 151 Pokédex Grid */}
+      {/* Left: Search + Gen Filter + Type Filter + Gen 1-9 Pokédex Grid */}
       <div className="lg:col-span-8 flex flex-col rounded-2xl border border-slate-800 bg-slate-900/75 p-4 backdrop-blur">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1">
@@ -79,8 +98,8 @@ export function PokemonPicker({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search Kanto Pokédex by name or # (e.g. Pikachu, 150)..."
-              aria-label="Search Gen 1 Pokémon"
+              placeholder="Search Gen 1–9 Pokédex by name or # (e.g. Garchomp, 445)..."
+              aria-label="Search Pokédex"
               className="w-full rounded-xl border border-slate-700 bg-slate-950/90 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
             />
           </div>
@@ -95,7 +114,29 @@ export function PokemonPicker({
           </button>
         </div>
 
+        {/* Generation Filter */}
         <div className="mt-3 flex flex-wrap gap-1.5">
+          {GEN_FILTERS.map((item) => {
+            const active = genFilter === item.gen;
+            return (
+              <button
+                key={String(item.gen)}
+                type="button"
+                onClick={() => setGenFilter(item.gen)}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                  active
+                    ? "border-sky-400 bg-sky-400 text-slate-950"
+                    : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Type Filter */}
+        <div className="mt-2 flex flex-wrap gap-1.5">
           {FILTER_TYPES.map((t) => {
             const active = typeFilter === t;
             return (
@@ -120,14 +161,15 @@ export function PokemonPicker({
         <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
           <span>
             Showing <strong className="text-slate-200">{filtered.length}</strong> of{" "}
-            {pokemon.length} Kanto Pokémon
+            {pokemon.length} Pokémon
           </span>
-          {query || typeFilter !== "ALL" ? (
+          {query || typeFilter !== "ALL" || genFilter !== "ALL" ? (
             <button
               type="button"
               onClick={() => {
                 setQuery("");
                 setTypeFilter("ALL");
+                setGenFilter("ALL");
               }}
               className="text-amber-300 hover:underline"
             >
@@ -139,7 +181,7 @@ export function PokemonPicker({
         <div className="mt-2.5 grid max-h-[430px] grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-5">
           {filtered.length === 0 ? (
             <div className="col-span-full py-12 text-center text-sm text-slate-500">
-              No Kanto Pokémon matched your search.
+              No Pokémon matched your search.
             </div>
           ) : (
             filtered.map((p) => {
@@ -156,9 +198,10 @@ export function PokemonPicker({
                       : "border-slate-800/90 bg-slate-950/60 hover:border-slate-600 hover:bg-slate-900"
                   }`}
                 >
-                  <span className="self-start font-mono text-[10px] text-slate-500">
-                    #{String(p.dexNumber).padStart(3, "0")}
-                  </span>
+                  <div className="flex w-full items-center justify-between font-mono text-[10px] text-slate-500">
+                    <span>#{String(p.dexNumber).padStart(3, "0")}</span>
+                    <span>G{p.generation ?? 1}</span>
+                  </div>
                   <img
                     src={p.sprites.frontStatic}
                     alt={p.name}
@@ -192,7 +235,7 @@ export function PokemonPicker({
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-semibold text-amber-300">
-                  SELECTED · #{String(selected.dexNumber).padStart(3, "0")}
+                  GEN {selected.generation ?? 1} · #{String(selected.dexNumber).padStart(3, "0")}
                 </span>
                 <div className="flex gap-1.5">
                   {selected.types.map((t) => (

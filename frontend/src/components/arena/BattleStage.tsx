@@ -1,10 +1,61 @@
 "use client";
 
-import { Crosshair } from "lucide-react";
-import { BattleStateDTO, PlayerSide, PokemonStateDTO } from "@/types/battle";
+import { CloudRain, CloudSnow, Crosshair, Flame, Mountain, Sparkles, Wind } from "lucide-react";
+import { BattleStateDTO, PlayerSide, PokemonStateDTO, SideHazardsDTO, Terrain, Weather } from "@/types/battle";
 import { SlotRef } from "@/hooks/useEventQueue";
 import { HealthBar } from "@/components/arena/HealthBar";
 import { PokemonSprite } from "@/components/arena/PokemonSprite";
+
+function WeatherBadge({ weather, turns }: { weather?: Weather; turns?: number }) {
+  if (!weather || weather === "NONE") return null;
+  const meta: Record<Exclude<Weather, "NONE">, { label: string; cls: string; icon: React.ReactNode }> = {
+    SUN: { label: "Sun", cls: "border-orange-400/40 bg-orange-500/20 text-orange-200", icon: <Flame className="h-3 w-3" /> },
+    RAIN: { label: "Rain", cls: "border-sky-400/40 bg-sky-500/20 text-sky-200", icon: <CloudRain className="h-3 w-3" /> },
+    SANDSTORM: { label: "Sandstorm", cls: "border-amber-400/40 bg-amber-500/20 text-amber-200", icon: <Wind className="h-3 w-3" /> },
+    SNOW: { label: "Snow", cls: "border-cyan-400/40 bg-cyan-500/20 text-cyan-200", icon: <CloudSnow className="h-3 w-3" /> },
+  };
+  const cfg = meta[weather];
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${cfg.cls}`}>
+      {cfg.icon}
+      {cfg.label}
+      {turns ? ` (${turns}t)` : ""}
+    </span>
+  );
+}
+
+function TerrainBadge({ terrain, turns }: { terrain?: Terrain; turns?: number }) {
+  if (!terrain || terrain === "NONE") return null;
+  const labels: Record<Exclude<Terrain, "NONE">, string> = {
+    ELECTRIC: "Electric Terrain",
+    GRASSY: "Grassy Terrain",
+    PSYCHIC: "Psychic Terrain",
+    MISTY: "Misty Terrain",
+  };
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/40 bg-violet-500/20 px-2.5 py-0.5 text-[11px] font-bold text-violet-200">
+      <Sparkles className="h-3 w-3" />
+      {labels[terrain]}
+      {turns ? ` (${turns}t)` : ""}
+    </span>
+  );
+}
+
+function HazardPills({ hazards, sideLabel }: { hazards?: SideHazardsDTO; sideLabel: string }) {
+  if (!hazards) return null;
+  const chips: string[] = [];
+  if (hazards.stealthRock) chips.push("Stealth Rock");
+  if (hazards.spikesLayers > 0) chips.push(`Spikes ×${hazards.spikesLayers}`);
+  if (hazards.toxicSpikesLayers > 0) chips.push(`T-Spikes ×${hazards.toxicSpikesLayers}`);
+  if (hazards.stickyWeb) chips.push("Sticky Web");
+  if (chips.length === 0) return null;
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-stone-500/40 bg-stone-800/80 px-2.5 py-0.5 text-[11px] font-semibold text-stone-200">
+      <Mountain className="h-3 w-3 text-amber-300" />
+      {sideLabel}: {chips.join(", ")}
+    </span>
+  );
+}
 
 interface BattleStageProps {
   state: BattleStateDTO;
@@ -88,10 +139,35 @@ export function BattleStage({
       <div className="pointer-events-none absolute -top-24 left-1/2 h-56 w-96 -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl" />
 
       {/* Team Status Dots */}
-      <div className="relative mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="relative mb-3 flex flex-wrap items-center justify-between gap-2">
         <TeamDots team={myTeam} label="Your Team" />
         <TeamDots team={oppTeam} label={state.mode === "PVE" ? "CPU Team" : "Foe Team"} />
       </div>
+
+      {/* Field Conditions & Hazards HUD */}
+      {(state.weather && state.weather !== "NONE") ||
+      (state.terrain && state.terrain !== "NONE") ||
+      state.p1Hazards?.stealthRock ||
+      (state.p1Hazards?.spikesLayers ?? 0) > 0 ||
+      (state.p1Hazards?.toxicSpikesLayers ?? 0) > 0 ||
+      state.p1Hazards?.stickyWeb ||
+      state.p2Hazards?.stealthRock ||
+      (state.p2Hazards?.spikesLayers ?? 0) > 0 ||
+      (state.p2Hazards?.toxicSpikesLayers ?? 0) > 0 ||
+      state.p2Hazards?.stickyWeb ? (
+        <div className="relative mb-4 flex flex-wrap items-center gap-1.5">
+          <WeatherBadge weather={state.weather} turns={state.weatherTurns} />
+          <TerrainBadge terrain={state.terrain} turns={state.terrainTurns} />
+          <HazardPills
+            hazards={viewerSide === "PLAYER_1" ? state.p1Hazards : state.p2Hazards}
+            sideLabel="Your Side"
+          />
+          <HazardPills
+            hazards={viewerSide === "PLAYER_1" ? state.p2Hazards : state.p1Hazards}
+            sideLabel="Foe Side"
+          />
+        </div>
+      ) : null}
 
       <div className="relative space-y-6">
         {/* Opponent Row */}

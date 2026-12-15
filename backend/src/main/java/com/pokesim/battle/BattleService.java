@@ -6,6 +6,7 @@ import com.pokesim.catalog.CatalogService;
 import com.pokesim.engine.BattleEngine;
 import com.pokesim.engine.event.BattleEvent;
 import com.pokesim.engine.model.*;
+import com.pokesim.persistence.BattleHistoryService;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,7 @@ public class BattleService {
     private final AiMoveSelector aiMoveSelector;
     private final BattleDtoMapper mapper;
     private final SimpMessagingTemplate messagingTemplate;
+    private final BattleHistoryService historyService;
     private final BattleEngine battleEngine = new BattleEngine();
     private final SecureRandom random = new SecureRandom();
 
@@ -30,20 +32,22 @@ public class BattleService {
             CatalogService catalogService,
             AiMoveSelector aiMoveSelector,
             BattleDtoMapper mapper,
-            SimpMessagingTemplate messagingTemplate
+            SimpMessagingTemplate messagingTemplate,
+            BattleHistoryService historyService
     ) {
         this.sessionStore = sessionStore;
         this.catalogService = catalogService;
         this.aiMoveSelector = aiMoveSelector;
         this.mapper = mapper;
         this.messagingTemplate = messagingTemplate;
+        this.historyService = historyService;
     }
 
     public BattleResponseDTO createBattle(CreateBattleRequest request) {
         BattleFormat format = request.format() == null ? BattleFormat.SINGLES : request.format();
-        List<String> p1SpeciesIds = resolveTeamIds(request.starterId(), request.teamIds());
-        validateTeamSize(format, p1SpeciesIds);
-        List<PokemonInstance> p1Team = p1SpeciesIds.stream()
+        List<PokemonConfigDTO> p1Configs = resolveTeamConfigs(request.starterId(), request.teamIds(), request.teamConfigs());
+        validateTeamSize(format, p1Configs);
+        List<PokemonInstance> p1Team = p1Configs.stream()
                 .map(catalogService::createLevel50Instance)
                 .toList();
 
@@ -51,19 +55,24 @@ public class BattleService {
         String p1Token = UUID.randomUUID().toString();
 
         BattleSession session;
+        List<BattleEventDTO> initialEventDTOs = List.of();
         if (request.mode() == BattleMode.PVE) {
-            List<String> p2SpeciesIds = resolveOpponentTeamIds(
-                    p1SpeciesIds,
+            List<PokemonConfigDTO> p2Configs = resolveOpponentConfigs(
+                    p1Configs,
                     request.opponentStarterId(),
                     request.opponentTeamIds(),
+                    request.opponentTeamConfigs(),
                     format
             );
-            List<PokemonInstance> p2Team = p2SpeciesIds.stream()
+            List<PokemonInstance> p2Team = p2Configs.stream()
                     .map(catalogService::createLevel50Instance)
                     .toList();
             BattleState state = new BattleState(battleId, format, p1Team, p2Team);
             state.setStatus(BattleStatus.IN_PROGRESS);
             session = new BattleSession(battleId, null, BattleMode.PVE, p1Token, state);
+            List<BattleEvent> startEvents = battleEngine.triggerBattleStartAbilities(state);
+            initialEventDTOs = startEvents.stream().map(mapper::toEventDTO).toList();
+            session.addRecordedEvents(initialEventDTOs);
         } else {
             String roomCode = generateUniqueRoomCode();
             BattleState state = new BattleState(battleId, format, p1Team, List.of());
@@ -79,7 +88,8 @@ public class BattleService {
                 session.getMode(),
                 PlayerSide.PLAYER_1,
                 p1Token,
-                stateDTO
+                stateDTO,
+                initialEventDTOs
         );
     }
 
@@ -95,9 +105,9 @@ public class BattleService {
                 throw new ConflictActionException("Room is already full or finished");
             }
 
-            List<String> p2SpeciesIds = resolveTeamIds(request.starterId(), request.teamIds());
-            validateTeamSize(session.getState().getFormat(), p2SpeciesIds);
-            List<PokemonInstance> p2Team = p2SpeciesIds.stream()
+            List<PokemonConfigDTO> p2Configs = resolveTeamConfigs(request.starterId(), request.teamIds(), request.teamConfigs());
+            validateTeamSize(session.getState().getFormat(), p2Configs);
+            List<PokemonInstance> p2Team = p2Configs.stream()
                     .map(catalogService::createLevel50Instance)
                     .toList();
 
@@ -106,11 +116,15 @@ public class BattleService {
             session.getState().setPlayer2Team(p2Team);
             session.getState().setStatus(BattleStatus.IN_PROGRESS);
 
+            List<BattleEvent> startEvents = battleEngine.triggerBattleStartAbilities(session.getState());
+            List<BattleEventDTO> initialEventDTOs = startEvents.stream().map(mapper::toEventDTO).toList();
+            session.addRecordedEvents(initialEventDTOs);
+
             BattleStateDTO stateDTO = mapper.toBattleStateDTO(session);
             broadcastTopic(session.getBattleId(), new TurnResolutionDTO(
                     session.getBattleId(),
                     session.getState().getTurnNumber(),
-                    List.of(),
+                    initialEventDTOs,
                     stateDTO
             ));
 
@@ -120,7 +134,8 @@ public class BattleService {
                     session.getMode(),
                     PlayerSide.PLAYER_2,
                     p2Token,
-                    stateDTO
+                    stateDTO,
+                    initialEventDTOs
             );
         }
     }
@@ -130,6 +145,28 @@ public class BattleService {
                 .orElseThrow(() -> new ResourceNotFoundException("Battle not found: " + battleId));
         synchronized (session.getLock()) {
             return mapper.toBattleStateDTO(session);
+        }
+    }
+
+    public SubmitActionResultDTO forfeitBattle(String battleId, ForfeitRequest request) {
+        BattleSession session = sessionStore.findById(battleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Battle not found: " + battleId));
+
+        synchronized (session.getLock()) {
+            PlayerSide side = session.resolveSide(request.playerToken())
+                    .orElseThrow(() -> new ForbiddenActionException("Invalid player token for this battle"));
+            BattleState state = session.getState();
+            if (state.getStatus() == BattleStatus.FINISHED) {
+                throw new ConflictActionException("Battle is already finished");
+            }
+            PlayerSide winner = side.opposite();
+            String reason = (side == PlayerSide.PLAYER_1 ? "Player 1" : "Player 2") + " forfeited!";
+            state.setStatus(BattleStatus.FINISHED);
+            state.setWinner(winner);
+            List<BattleEvent> events = List.of(new BattleEvent.BattleEnded(winner, reason));
+            TurnResolutionDTO resolution = toResolutionDTO(session, events);
+            broadcastTopic(battleId, resolution);
+            return new SubmitActionResultDTO(true, false, resolution.battleState(), resolution);
         }
     }
 
@@ -299,58 +336,92 @@ public class BattleService {
         if (pokemon.isMustRecharge() || pokemon.getChargingMoveIndex() != null) {
             return;
         }
-        boolean anyPpLeft = pokemon.getMoves().stream().anyMatch(MoveSlot::hasPp);
-        if (!anyPpLeft) {
+        boolean assaultVest = pokemon.hasActiveItem("assault-vest");
+        String lockedMoveId = pokemon.getChoiceLockedMoveId();
+        boolean anyLegalMove = pokemon.getMoves().stream().anyMatch(ms -> {
+            if (!ms.hasPp()) return false;
+            if (assaultVest && ms.getMove().category() == MoveCategory.STATUS) return false;
+            if (lockedMoveId != null && !lockedMoveId.equals(ms.getMove().id())) return false;
+            return true;
+        });
+        if (!anyLegalMove) {
             return;
         }
         if (moveIndex < 0 || moveIndex >= pokemon.getMoves().size()) {
             throw new IllegalArgumentException("Move index out of range: " + moveIndex);
         }
-        if (!pokemon.getMoves().get(moveIndex).hasPp()) {
+        MoveSlot slot = pokemon.getMoves().get(moveIndex);
+        if (!slot.hasPp()) {
             throw new IllegalArgumentException("Selected move has 0 PP remaining");
         }
+        if (assaultVest && slot.getMove().category() == MoveCategory.STATUS) {
+            throw new IllegalArgumentException("Assault Vest prevents selecting Status moves");
+        }
+        if (lockedMoveId != null && !lockedMoveId.equals(slot.getMove().id())) {
+            throw new IllegalArgumentException(pokemon.getName() + " is locked into " + lockedMoveId);
+        }
     }
 
-    private List<String> resolveTeamIds(String starterId, List<String> teamIds) {
+    private List<PokemonConfigDTO> resolveTeamConfigs(
+            String starterId,
+            List<String> teamIds,
+            List<PokemonConfigDTO> teamConfigs
+    ) {
+        if (teamConfigs != null && !teamConfigs.isEmpty()) {
+            return teamConfigs;
+        }
         if (teamIds != null && !teamIds.isEmpty()) {
-            return teamIds;
+            return teamIds.stream()
+                    .map(id -> new PokemonConfigDTO(id, null, null, null, null, null))
+                    .toList();
         }
         if (starterId != null && !starterId.isBlank()) {
-            return List.of(starterId);
+            return List.of(new PokemonConfigDTO(starterId, null, null, null, null, null));
         }
-        throw new IllegalArgumentException("starterId or teamIds is required");
+        throw new IllegalArgumentException("starterId, teamIds, or teamConfigs is required");
     }
 
-    private void validateTeamSize(BattleFormat format, List<String> teamIds) {
-        if (teamIds.isEmpty() || teamIds.size() > 6) {
+    private void validateTeamSize(BattleFormat format, List<?> team) {
+        if (team.isEmpty() || team.size() > 6) {
             throw new IllegalArgumentException("Team must have between 1 and 6 Pokémon");
         }
-        if (format == BattleFormat.DOUBLES && teamIds.size() < 2) {
+        if (format == BattleFormat.DOUBLES && team.size() < 2) {
             throw new IllegalArgumentException("Doubles battles require at least 2 Pokémon");
         }
     }
 
-    private List<String> resolveOpponentTeamIds(
-            List<String> playerTeamIds,
+    private List<PokemonConfigDTO> resolveOpponentConfigs(
+            List<PokemonConfigDTO> playerConfigs,
             String opponentStarterId,
             List<String> opponentTeamIds,
+            List<PokemonConfigDTO> opponentTeamConfigs,
             BattleFormat format
     ) {
+        if (opponentTeamConfigs != null && !opponentTeamConfigs.isEmpty()) {
+            validateTeamSize(format, opponentTeamConfigs);
+            return opponentTeamConfigs;
+        }
         if (opponentTeamIds != null && !opponentTeamIds.isEmpty()) {
             validateTeamSize(format, opponentTeamIds);
-            return opponentTeamIds;
+            return opponentTeamIds.stream()
+                    .map(id -> new PokemonConfigDTO(id, null, null, null, null, null))
+                    .toList();
         }
         if (opponentStarterId != null && !opponentStarterId.isBlank()) {
             catalogService.getSpeciesOrThrow(opponentStarterId);
-            if (playerTeamIds.size() == 1) {
-                return List.of(opponentStarterId);
+            if (playerConfigs.size() == 1) {
+                return List.of(new PokemonConfigDTO(opponentStarterId, null, null, null, null, null));
             }
-            List<String> result = new ArrayList<>();
-            result.add(opponentStarterId);
-            result.addAll(pickRandomUniqueIds(playerTeamIds.size() - 1, Set.of(opponentStarterId)));
+            List<PokemonConfigDTO> result = new ArrayList<>();
+            result.add(new PokemonConfigDTO(opponentStarterId, null, null, null, null, null));
+            for (String id : pickRandomUniqueIds(playerConfigs.size() - 1, Set.of(opponentStarterId))) {
+                result.add(new PokemonConfigDTO(id, null, null, null, null, null));
+            }
             return result;
         }
-        return pickRandomUniqueIds(playerTeamIds.size(), Set.of());
+        return pickRandomUniqueIds(playerConfigs.size(), Set.of()).stream()
+                .map(id -> new PokemonConfigDTO(id, null, null, null, null, null))
+                .toList();
     }
 
     private List<String> pickRandomUniqueIds(int count, Set<String> exclude) {
@@ -364,6 +435,15 @@ public class BattleService {
 
     private TurnResolutionDTO toResolutionDTO(BattleSession session, List<BattleEvent> events) {
         List<BattleEventDTO> eventDTOs = events.stream().map(mapper::toEventDTO).toList();
+        session.addRecordedEvents(eventDTOs);
+        if (session.getState().getStatus() == BattleStatus.FINISHED) {
+            String endReason = events.stream()
+                    .filter(e -> e instanceof BattleEvent.BattleEnded)
+                    .map(e -> ((BattleEvent.BattleEnded) e).reason())
+                    .findFirst()
+                    .orElse("Battle completed");
+            historyService.recordCompletedBattle(session, endReason);
+        }
         return new TurnResolutionDTO(
                 session.getBattleId(),
                 session.getState().getTurnNumber(),

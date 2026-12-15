@@ -7,6 +7,7 @@ import java.util.List;
 public record JoinBattleRequest(
         @NotBlank(message = "roomCode is required") String roomCode,
         String starterId,
-        List<String> teamIds
+        List<String> teamIds,
+        List<PokemonConfigDTO> teamConfigs
 ) {
 }

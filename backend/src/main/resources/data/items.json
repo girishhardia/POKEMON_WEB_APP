@@ -1,0 +1,86 @@
+[
+  {
+    "id": "leftovers",
+    "name": "Leftovers",
+    "description": "Restores 1/16 max HP at the end of each turn.",
+    "consumable": false
+  },
+  {
+    "id": "life-orb",
+    "name": "Life Orb",
+    "description": "Boosts attack damage by 30% at the cost of 1/10 max HP recoil per attack.",
+    "consumable": false
+  },
+  {
+    "id": "choice-band",
+    "name": "Choice Band",
+    "description": "Boosts Attack by 50%, but locks the holder into its first selected move.",
+    "consumable": false
+  },
+  {
+    "id": "choice-specs",
+    "name": "Choice Specs",
+    "description": "Boosts Sp. Atk by 50%, but locks the holder into its first selected move.",
+    "consumable": false
+  },
+  {
+    "id": "choice-scarf",
+    "name": "Choice Scarf",
+    "description": "Boosts Speed by 50%, but locks the holder into its first selected move.",
+    "consumable": false
+  },
+  {
+    "id": "focus-sash",
+    "name": "Focus Sash",
+    "description": "If at full HP, survives a would-be KO attack with 1 HP (single use).",
+    "consumable": true
+  },
+  {
+    "id": "assault-vest",
+    "name": "Assault Vest",
+    "description": "Boosts Sp. Def by 50%, but prevents selecting non-damaging Status moves.",
+    "consumable": false
+  },
+  {
+    "id": "eviolite",
+    "name": "Eviolite",
+    "description": "Boosts Defense and Sp. Def by 50% if the Pokémon can still evolve.",
+    "consumable": false
+  },
+  {
+    "id": "heavy-duty-boots",
+    "name": "Heavy-Duty Boots",
+    "description": "Protects the holder from all Entry Hazards when switching in.",
+    "consumable": false
+  },
+  {
+    "id": "sitrus-berry",
+    "name": "Sitrus Berry",
+    "description": "Consumed to restore 25% max HP when HP drops to 50% or below.",
+    "consumable": true
+  },
+  {
+    "id": "lum-berry",
+    "name": "Lum Berry",
+    "description": "Consumed immediately to cure any primary status condition or confusion.",
+    "consumable": true
+  },
+  {
+    "id": "rocky-helmet",
+    "name": "Rocky Helmet",
+    "description": "Deals 1/6 max HP damage to attackers that make contact.",
+    "consumable": false
+  },
+  {
+    "id": "expert-belt",
+    "name": "Expert Belt",
+    "description": "Boosts the power of super-effective attacks by 20%.",
+    "consumable": false
+  },
+  {
+    "id": "air-balloon",
+    "name": "Air Balloon",
+    "description": "Grants Ground immunity until popped by an attacking move.",
+    "consumable": true
+  }
+]

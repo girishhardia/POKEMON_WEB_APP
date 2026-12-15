@@ -74,12 +74,21 @@ public class AiMoveSelector {
         TargetCandidate bestTarget = foes.isEmpty() ? null : foes.get(0);
         double bestScore = Double.NEGATIVE_INFINITY;
 
+        boolean assaultVest = aiPokemon.hasActiveItem("assault-vest");
+        String lockedMoveId = aiPokemon.getChoiceLockedMoveId();
+
         for (int i = 0; i < moves.size(); i++) {
             MoveSlot slot = moves.get(i);
             if (!slot.hasPp()) {
                 continue;
             }
             Move move = slot.getMove();
+            if (assaultVest && move.category() == MoveCategory.STATUS) {
+                continue;
+            }
+            if (lockedMoveId != null && !lockedMoveId.equals(move.id())) {
+                continue;
+            }
             if (foes.isEmpty()) {
                 return new TurnAction.UseMove(activeSlot, i, PlayerSide.PLAYER_1, 0);
             }

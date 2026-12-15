@@ -11,7 +11,9 @@ public record CreateBattleRequest(
         BattleFormat format,
         String starterId,
         List<String> teamIds,
+        List<PokemonConfigDTO> teamConfigs,
         String opponentStarterId,
-        List<String> opponentTeamIds
+        List<String> opponentTeamIds,
+        List<PokemonConfigDTO> opponentTeamConfigs
 ) {
 }

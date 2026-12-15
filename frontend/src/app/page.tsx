@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bot, Sparkles, Swords, Users, Zap } from "lucide-react";
+import { Bot, History, Sparkles, Swords, Users, Zap } from "lucide-react";
 import {
   createBattle,
   fetchAllPokemon,
@@ -114,15 +114,24 @@ function LandingContent() {
         <header className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-amber-300">
             <Sparkles className="h-3.5 w-3.5" />
-            151 Gen 1 Pokémon · 6v6 Singles & 2v2 Doubles
+            1,025 Gen 1–9 Pokémon · Competitive Abilities &amp; Items · 1v1 &amp; 2v2
           </div>
           <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
             PokéSim Arena
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-slate-400 sm:text-base">
-            Jump straight into a 6-Pokémon battle with a random team, or build
-            your own squad for 1v1 Singles or 2v2 Doubles.
+            Jump straight into a 6-Pokémon battle with a random squad, or build
+            custom Gen 1–9 teams with Abilities, Held Items, Natures &amp; EVs.
           </p>
+          <div className="mt-3 flex justify-center">
+            <Link
+              href="/history"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900/80 px-3.5 py-1 text-xs font-semibold text-slate-300 hover:border-amber-400/50 hover:text-amber-200"
+            >
+              <History className="h-3.5 w-3.5" />
+              View Match History
+            </Link>
+          </div>
         </header>
 
         <div className="flex items-center justify-center gap-6 sm:gap-10 py-1">

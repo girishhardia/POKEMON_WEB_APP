@@ -39,4 +39,12 @@ public class BattleController {
     ) {
         return battleService.submitAction(battleId, request);
     }
+
+    @PostMapping("/{battleId}/forfeit")
+    public SubmitActionResultDTO forfeitBattle(
+            @PathVariable String battleId,
+            @Valid @RequestBody ForfeitRequest request
+    ) {
+        return battleService.forfeitBattle(battleId, request);
+    }
 }

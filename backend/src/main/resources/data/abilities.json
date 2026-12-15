@@ -1,0 +1,187 @@
+[
+  {
+    "id": "overgrow",
+    "name": "Overgrow",
+    "description": "Powers up Grass-type moves by 50% when HP is at 1/3 or below."
+  },
+  {
+    "id": "blaze",
+    "name": "Blaze",
+    "description": "Powers up Fire-type moves by 50% when HP is at 1/3 or below."
+  },
+  {
+    "id": "torrent",
+    "name": "Torrent",
+    "description": "Powers up Water-type moves by 50% when HP is at 1/3 or below."
+  },
+  {
+    "id": "intimidate",
+    "name": "Intimidate",
+    "description": "Lowers the opposing Pokémon's Attack stat by 1 stage upon entering battle."
+  },
+  {
+    "id": "levitate",
+    "name": "Levitate",
+    "description": "Grants full immunity to Ground-type moves and non-Stealth Rock ground hazards."
+  },
+  {
+    "id": "drizzle",
+    "name": "Drizzle",
+    "description": "Summons Rain for 5 turns when the Pokémon enters battle."
+  },
+  {
+    "id": "drought",
+    "name": "Drought",
+    "description": "Summons Harsh Sunlight for 5 turns when the Pokémon enters battle."
+  },
+  {
+    "id": "sand-stream",
+    "name": "Sand Stream",
+    "description": "Summons a Sandstorm for 5 turns when the Pokémon enters battle."
+  },
+  {
+    "id": "snow-warning",
+    "name": "Snow Warning",
+    "description": "Summons Snow for 5 turns when the Pokémon enters battle."
+  },
+  {
+    "id": "electric-surge",
+    "name": "Electric Surge",
+    "description": "Turns the ground into Electric Terrain for 5 turns upon entry."
+  },
+  {
+    "id": "grassy-surge",
+    "name": "Grassy Surge",
+    "description": "Turns the ground into Grassy Terrain for 5 turns upon entry."
+  },
+  {
+    "id": "psychic-surge",
+    "name": "Psychic Surge",
+    "description": "Turns the ground into Psychic Terrain for 5 turns upon entry."
+  },
+  {
+    "id": "misty-surge",
+    "name": "Misty Surge",
+    "description": "Turns the ground into Misty Terrain for 5 turns upon entry."
+  },
+  {
+    "id": "flash-fire",
+    "name": "Flash Fire",
+    "description": "Grants Fire immunity and boosts own Fire moves by 50% once hit by Fire."
+  },
+  {
+    "id": "water-absorb",
+    "name": "Water Absorb",
+    "description": "Restores 1/4 max HP instead of taking damage when hit by Water moves."
+  },
+  {
+    "id": "volt-absorb",
+    "name": "Volt Absorb",
+    "description": "Restores 1/4 max HP instead of taking damage when hit by Electric moves."
+  },
+  {
+    "id": "lightning-rod",
+    "name": "Lightning Rod",
+    "description": "Grants Electric immunity and raises Sp. Atk by 1 stage when hit by Electric."
+  },
+  {
+    "id": "static",
+    "name": "Static",
+    "description": "30% chance to paralyze attackers that make contact."
+  },
+  {
+    "id": "flame-body",
+    "name": "Flame Body",
+    "description": "30% chance to burn attackers that make contact."
+  },
+  {
+    "id": "poison-point",
+    "name": "Poison Point",
+    "description": "30% chance to poison attackers that make contact."
+  },
+  {
+    "id": "rough-skin",
+    "name": "Rough Skin",
+    "description": "Inflicts 1/8 max HP recoil to attackers that make contact."
+  },
+  {
+    "id": "iron-barbs",
+    "name": "Iron Barbs",
+    "description": "Inflicts 1/8 max HP recoil to attackers that make contact."
+  },
+  {
+    "id": "sturdy",
+    "name": "Sturdy",
+    "description": "Survives any lethal hit with 1 HP when starting at full HP."
+  },
+  {
+    "id": "multiscale",
+    "name": "Multiscale",
+    "description": "Halves damage taken from attacks when HP is full."
+  },
+  {
+    "id": "guts",
+    "name": "Guts",
+    "description": "Boosts Attack by 50% when afflicted with a status condition and ignores Burn drop."
+  },
+  {
+    "id": "adaptability",
+    "name": "Adaptability",
+    "description": "Increases STAB bonus from 1.5x to 2.0x."
+  },
+  {
+    "id": "technician",
+    "name": "Technician",
+    "description": "Powers up moves with 60 base power or less by 50%."
+  },
+  {
+    "id": "sheer-force",
+    "name": "Sheer Force",
+    "description": "Boosts moves with secondary effects by 30%, removing those secondary effects."
+  },
+  {
+    "id": "huge-power",
+    "name": "Huge Power",
+    "description": "Doubles the Pokémon's Attack stat in battle."
+  },
+  {
+    "id": "speed-boost",
+    "name": "Speed Boost",
+    "description": "Raises Speed by 1 stage at the end of every turn."
+  },
+  {
+    "id": "magic-guard",
+    "name": "Magic Guard",
+    "description": "Prevents all indirect damage from weather, hazards, status, and Life Orb."
+  },
+  {
+    "id": "unaware",
+    "name": "Unaware",
+    "description": "Ignores the opponent's stat stage changes when calculating damage."
+  },
+  {
+    "id": "regenerator",
+    "name": "Regenerator",
+    "description": "Restores 1/3 of max HP when switching out of battle."
+  },
+  {
+    "id": "chlorophyll",
+    "name": "Chlorophyll",
+    "description": "Doubles Speed in Harsh Sunlight."
+  },
+  {
+    "id": "swift-swim",
+    "name": "Swift Swim",
+    "description": "Doubles Speed in Rain."
+  },
+  {
+    "id": "sand-rush",
+    "name": "Sand Rush",
+    "description": "Doubles Speed in Sandstorm and grants Sandstorm damage immunity."
+  },
+  {
+    "id": "mold-breaker",
+    "name": "Mold Breaker",
+    "description": "Moves ignore the target's defensive abilities such as Levitate and Sturdy."
+  }
+]

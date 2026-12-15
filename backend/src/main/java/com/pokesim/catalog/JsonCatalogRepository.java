@@ -20,6 +20,8 @@ public class JsonCatalogRepository implements PokedexRepository, MoveRepository 
     private final ObjectMapper objectMapper;
     private final Map<String, PokemonSpecies> speciesById = new LinkedHashMap<>();
     private final Map<String, Move> movesById = new LinkedHashMap<>();
+    private final Map<String, AbilityCatalogItem> abilitiesById = new LinkedHashMap<>();
+    private final Map<String, ItemCatalogItem> itemsById = new LinkedHashMap<>();
 
     public JsonCatalogRepository(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
@@ -28,7 +30,9 @@ public class JsonCatalogRepository implements PokedexRepository, MoveRepository 
     @PostConstruct
     void loadCatalog() {
         try (InputStream movesStream = new ClassPathResource("data/moves.json").getInputStream();
-             InputStream pokedexStream = new ClassPathResource("data/pokedex.json").getInputStream()) {
+             InputStream pokedexStream = new ClassPathResource("data/pokedex.json").getInputStream();
+             InputStream abilitiesStream = new ClassPathResource("data/abilities.json").getInputStream();
+             InputStream itemsStream = new ClassPathResource("data/items.json").getInputStream()) {
 
             List<MoveJsonRecord> moveRecords = objectMapper.readValue(movesStream, new TypeReference<>() {
             });
@@ -53,6 +57,14 @@ public class JsonCatalogRepository implements PokedexRepository, MoveRepository 
                         rec.semiInvulnerableState(),
                         rec.requiresRecharge(),
                         rec.crashOnMiss(),
+                        rec.makesContact(),
+                        rec.setsWeather(),
+                        rec.setsTerrain(),
+                        rec.setsHazard(),
+                        rec.clearsHazards(),
+                        rec.healPercent(),
+                        rec.isProtect(),
+                        rec.targetScope(),
                         rec.statChanges() == null ? List.of() : rec.statChanges(),
                         rec.statusEffect(),
                         rec.description()
@@ -65,8 +77,20 @@ public class JsonCatalogRepository implements PokedexRepository, MoveRepository 
             for (PokemonSpecies species : speciesList) {
                 speciesById.put(species.id(), species);
             }
+
+            List<AbilityCatalogItem> abilityList = objectMapper.readValue(abilitiesStream, new TypeReference<>() {
+            });
+            for (AbilityCatalogItem ability : abilityList) {
+                abilitiesById.put(ability.id(), ability);
+            }
+
+            List<ItemCatalogItem> itemList = objectMapper.readValue(itemsStream, new TypeReference<>() {
+            });
+            for (ItemCatalogItem item : itemList) {
+                itemsById.put(item.id(), item);
+            }
         } catch (IOException ex) {
-            throw new IllegalStateException("Failed to load Pokédex or Moves catalog JSON", ex);
+            throw new IllegalStateException("Failed to load Pokédex, Moves, Abilities, or Items catalog JSON", ex);
         }
     }
 
@@ -96,6 +120,28 @@ public class JsonCatalogRepository implements PokedexRepository, MoveRepository 
         return Optional.ofNullable(movesById.get(id.toLowerCase()));
     }
 
+    public List<AbilityCatalogItem> findAllAbilities() {
+        return List.copyOf(abilitiesById.values());
+    }
+
+    public Optional<AbilityCatalogItem> findAbilityById(String id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(abilitiesById.get(id.toLowerCase()));
+    }
+
+    public List<ItemCatalogItem> findAllItems() {
+        return List.copyOf(itemsById.values());
+    }
+
+    public Optional<ItemCatalogItem> findItemById(String id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(itemsById.get(id.toLowerCase()));
+    }
+
     private record MoveJsonRecord(
             String id,
             String name,
@@ -116,6 +162,14 @@ public class JsonCatalogRepository implements PokedexRepository, MoveRepository 
             String semiInvulnerableState,
             boolean requiresRecharge,
             boolean crashOnMiss,
+            boolean makesContact,
+            Weather setsWeather,
+            Terrain setsTerrain,
+            HazardType setsHazard,
+            boolean clearsHazards,
+            int healPercent,
+            boolean isProtect,
+            MoveTargetScope targetScope,
             List<StatChangeEffect> statChanges,
             StatusEffect statusEffect,
             String description

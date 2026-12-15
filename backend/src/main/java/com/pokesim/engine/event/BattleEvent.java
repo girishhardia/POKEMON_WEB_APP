@@ -1,9 +1,6 @@
 package com.pokesim.engine.event;
 
-import com.pokesim.engine.model.PlayerSide;
-import com.pokesim.engine.model.PokemonType;
-import com.pokesim.engine.model.StatType;
-import com.pokesim.engine.model.StatusCondition;
+import com.pokesim.engine.model.*;
 
 public sealed interface BattleEvent permits
         BattleEvent.TurnStarted,
@@ -22,7 +19,12 @@ public sealed interface BattleEvent permits
         BattleEvent.VolatileStatusCured,
         BattleEvent.StatusDamage,
         BattleEvent.PokemonFainted,
-        BattleEvent.BattleEnded {
+        BattleEvent.BattleEnded,
+        BattleEvent.WeatherChanged,
+        BattleEvent.TerrainChanged,
+        BattleEvent.HazardChanged,
+        BattleEvent.AbilityTriggered,
+        BattleEvent.ItemTriggered {
 
     record TurnStarted(int turnNumber) implements BattleEvent {
     }
@@ -128,5 +130,20 @@ public sealed interface BattleEvent permits
     }
 
     record BattleEnded(PlayerSide winnerSide, String reason) implements BattleEvent {
+    }
+
+    record WeatherChanged(Weather weather, int turns, String sourceName) implements BattleEvent {
+    }
+
+    record TerrainChanged(Terrain terrain, int turns, String sourceName) implements BattleEvent {
+    }
+
+    record HazardChanged(PlayerSide targetSide, HazardType hazard, int layers, boolean added, String sourceName) implements BattleEvent {
+    }
+
+    record AbilityTriggered(PlayerSide side, int slot, String pokemonName, String abilityName, String detail) implements BattleEvent {
+    }
+
+    record ItemTriggered(PlayerSide side, int slot, String pokemonName, String itemName, String detail) implements BattleEvent {
     }
 }

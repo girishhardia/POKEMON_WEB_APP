@@ -8,6 +8,10 @@ frontend/node_modules/
 # Downloaded sprite assets (restore locally with `node scripts/generate-gen1.mjs`)
 frontend/public/sprites/
 
+# Playwright artifacts
+frontend/test-results/
+frontend/playwright-report/
+
 # Logs & OS
 *.log
 .DS_Store

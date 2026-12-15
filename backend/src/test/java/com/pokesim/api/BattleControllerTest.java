@@ -158,7 +158,7 @@ class BattleControllerTest {
     void supportsFullGen1CatalogEndpointAndNonStarterBattles() throws Exception {
         mockMvc.perform(get("/api/catalog/pokemon"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(151));
+                .andExpect(jsonPath("$.length()").value(1025));
 
         mockMvc.perform(post("/api/battles")
                         .contentType(MediaType.APPLICATION_JSON)

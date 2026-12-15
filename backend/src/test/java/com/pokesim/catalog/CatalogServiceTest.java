@@ -34,12 +34,13 @@ class CatalogServiceTest {
     }
 
     @Test
-    void loadsAll151Gen1PokemonWithFourMovesEach() {
+    void loadsAll1025Gen1To9PokemonWithFourMovesEach() {
         var all = catalogService.getAllPokemon();
 
-        assertThat(all).hasSize(151);
+        assertThat(all).hasSize(1025);
         assertThat(all.get(0).id()).isEqualTo("bulbasaur");
         assertThat(all.get(150).id()).isEqualTo("mew");
+        assertThat(all.get(1024).id()).isEqualTo("pecharunt");
         assertThat(all).allSatisfy(p -> assertThat(p.moves()).hasSize(4));
     }
 

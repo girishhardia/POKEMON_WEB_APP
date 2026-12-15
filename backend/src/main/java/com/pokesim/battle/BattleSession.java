@@ -1,10 +1,12 @@
 package com.pokesim.battle;
 
+import com.pokesim.api.dto.BattleEventDTO;
 import com.pokesim.engine.model.BattleState;
 import com.pokesim.engine.model.ForcedSwitchChoice;
 import com.pokesim.engine.model.PlayerSide;
 import com.pokesim.engine.model.TurnAction;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +17,7 @@ public class BattleSession {
     private final String player1Token;
     private String player2Token;
     private final BattleState state;
+    private final List<BattleEventDTO> recordedEvents = new ArrayList<>();
     private List<TurnAction> pendingP1Actions;
     private List<TurnAction> pendingP2Actions;
     private List<ForcedSwitchChoice> pendingP1ForcedSwitches;
@@ -116,5 +119,15 @@ public class BattleSession {
     public void clearPendingForcedSwitches() {
         this.pendingP1ForcedSwitches = null;
         this.pendingP2ForcedSwitches = null;
+    }
+
+    public void addRecordedEvents(List<BattleEventDTO> events) {
+        if (events != null && !events.isEmpty()) {
+            this.recordedEvents.addAll(events);
+        }
+    }
+
+    public List<BattleEventDTO> getRecordedEvents() {
+        return List.copyOf(recordedEvents);
     }
 }

@@ -2,9 +2,10 @@
 
 import { use, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowLeftRight, RotateCcw, Swords, Trophy, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, Flag, History, RotateCcw, Swords, Trophy, Wifi, WifiOff } from "lucide-react";
 import {
   fetchBattleState,
+  forfeitBattleRest,
   loadBattleSession,
   StoredBattleSession,
   submitActionRest,
@@ -67,6 +68,7 @@ export default function BattleArenaPage({
   const [actionError, setActionError] = useState<string | null>(null);
   const [submittingMove, setSubmittingMove] = useState(false);
   const [fullLogsOpen, setFullLogsOpen] = useState(false);
+  const [confirmForfeit, setConfirmForfeit] = useState(false);
   const [controlTab, setControlTab] = useState<"FIGHT" | "SWITCH">("FIGHT");
 
   const [queuedActions, setQueuedActions] = useState<ActionInputDTO[]>([]);
@@ -375,6 +377,34 @@ export default function BattleArenaPage({
   const isFinished = displayedState.status === "FINISHED" && !isAnimating;
   const userWon = displayedState.winner === viewerSide;
 
+  const firstLivingOppIdx =
+    livingOppSlots.length > 0 ? oppIndices[livingOppSlots[0]] : null;
+  const firstLivingOpp =
+    firstLivingOppIdx !== null && firstLivingOppIdx !== undefined
+      ? oppTeam[firstLivingOppIdx] ?? null
+      : null;
+
+  const handleForfeit = async () => {
+    if (!session || submittingMove) return;
+    setSubmittingMove(true);
+    setConfirmForfeit(false);
+    setActionError(null);
+    try {
+      const res = await forfeitBattleRest(battleId, session.playerToken);
+      if (res.resolved && res.resolution) {
+        enqueueResolution(res.resolution);
+      } else {
+        syncSnapshot(res.battleState);
+      }
+    } catch (err: unknown) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to forfeit battle."
+      );
+    } finally {
+      setSubmittingMove(false);
+    }
+  };
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -398,20 +428,53 @@ export default function BattleArenaPage({
           </div>
         </div>
 
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
-            connected
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-              : "border-slate-700 bg-slate-900 text-slate-400"
-          }`}
-        >
-          {connected ? (
-            <Wifi className="h-3.5 w-3.5" />
-          ) : (
-            <WifiOff className="h-3.5 w-3.5" />
-          )}
-          {connected ? "Live WS" : "REST Fallback"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {session && !isFinished && displayedState.status !== "WAITING_FOR_OPPONENT" ? (
+            confirmForfeit ? (
+              <div className="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={submittingMove}
+                  onClick={() => void handleForfeit()}
+                  className="rounded-xl border border-rose-400 bg-rose-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-400"
+                >
+                  Confirm Forfeit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmForfeit(false)}
+                  className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmForfeit(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/20"
+              >
+                <Flag className="h-3.5 w-3.5" />
+                Forfeit
+              </button>
+            )
+          ) : null}
+
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+              connected
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                : "border-slate-700 bg-slate-900 text-slate-400"
+            }`}
+          >
+            {connected ? (
+              <Wifi className="h-3.5 w-3.5" />
+            ) : (
+              <WifiOff className="h-3.5 w-3.5" />
+            )}
+            {connected ? "Live WS" : "REST Fallback"}
+          </span>
+        </div>
       </header>
 
       {displayedState.status === "WAITING_FOR_OPPONENT" && displayedState.roomCode ? (
@@ -450,6 +513,13 @@ export default function BattleArenaPage({
             >
               <RotateCcw className="h-4 w-4" />
               Play Again
+            </Link>
+            <Link
+              href="/history"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:border-slate-500"
+            >
+              <History className="h-4 w-4" />
+              Match History
             </Link>
             <Link
               href="/"
@@ -593,6 +663,7 @@ export default function BattleArenaPage({
               {controlTab === "FIGHT" || myTeam.length <= 1 ? (
                 <MoveGrid
                   moves={currentPokemon.moves}
+                  defenderTypes={firstLivingOpp?.types}
                   mustRecharge={currentPokemon.mustRecharge}
                   chargingMoveIndex={currentPokemon.chargingMoveIndex}
                   disabled={!canAct}

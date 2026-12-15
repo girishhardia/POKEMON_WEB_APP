@@ -146,3 +146,68 @@ export function hpColorClass(ratio: number): string {
   if (ratio > 0.2) return "bg-amber-400";
   return "bg-rose-500";
 }
+
+const TYPE_CHART: Record<PokemonType, Partial<Record<PokemonType, number>>> = {
+  NORMAL: { ROCK: 0.5, GHOST: 0, STEEL: 0.5 },
+  FIRE: { FIRE: 0.5, WATER: 0.5, GRASS: 2, ICE: 2, BUG: 2, ROCK: 0.5, DRAGON: 0.5, STEEL: 2 },
+  WATER: { FIRE: 2, WATER: 0.5, GRASS: 0.5, GROUND: 2, ROCK: 2, DRAGON: 0.5 },
+  ELECTRIC: { WATER: 2, ELECTRIC: 0.5, GRASS: 0.5, GROUND: 0, FLYING: 2, DRAGON: 0.5 },
+  GRASS: { FIRE: 0.5, WATER: 2, GRASS: 0.5, POISON: 0.5, GROUND: 2, FLYING: 0.5, BUG: 0.5, ROCK: 2, DRAGON: 0.5, STEEL: 0.5 },
+  ICE: { FIRE: 0.5, WATER: 0.5, GRASS: 2, ICE: 0.5, GROUND: 2, FLYING: 2, DRAGON: 2, STEEL: 0.5 },
+  FIGHTING: { NORMAL: 2, ICE: 2, POISON: 0.5, FLYING: 0.5, PSYCHIC: 0.5, BUG: 0.5, ROCK: 2, GHOST: 0, DARK: 2, STEEL: 2, FAIRY: 0.5 },
+  POISON: { GRASS: 2, POISON: 0.5, GROUND: 0.5, ROCK: 0.5, GHOST: 0.5, STEEL: 0, FAIRY: 2 },
+  GROUND: { FIRE: 2, ELECTRIC: 2, GRASS: 0.5, POISON: 2, FLYING: 0, BUG: 0.5, ROCK: 2, STEEL: 2 },
+  FLYING: { ELECTRIC: 0.5, GRASS: 2, FIGHTING: 2, BUG: 2, ROCK: 0.5, STEEL: 0.5 },
+  PSYCHIC: { FIGHTING: 2, POISON: 2, PSYCHIC: 0.5, DARK: 0, STEEL: 0.5 },
+  BUG: { FIRE: 0.5, GRASS: 2, FIGHTING: 0.5, POISON: 0.5, FLYING: 0.5, PSYCHIC: 2, GHOST: 0.5, DARK: 2, STEEL: 0.5, FAIRY: 0.5 },
+  ROCK: { FIRE: 2, ICE: 2, FIGHTING: 0.5, GROUND: 0.5, FLYING: 2, BUG: 2, STEEL: 0.5 },
+  GHOST: { NORMAL: 0, PSYCHIC: 2, GHOST: 2, DARK: 0.5 },
+  DRAGON: { DRAGON: 2, STEEL: 0.5, FAIRY: 0 },
+  DARK: { FIGHTING: 0.5, PSYCHIC: 2, GHOST: 2, DARK: 0.5, FAIRY: 0.5 },
+  STEEL: { FIRE: 0.5, WATER: 0.5, ELECTRIC: 0.5, ICE: 2, ROCK: 2, STEEL: 0.5, FAIRY: 2 },
+  FAIRY: { FIRE: 0.5, FIGHTING: 2, POISON: 0.5, DRAGON: 2, DARK: 2, STEEL: 0.5 },
+};
+
+export function getTypeEffectiveness(
+  moveType: PokemonType,
+  defenderTypes: PokemonType[]
+): number {
+  const row = TYPE_CHART[moveType] ?? {};
+  let mult = 1;
+  for (const defType of defenderTypes) {
+    const val = row[defType];
+    if (val !== undefined) mult *= val;
+  }
+  return mult;
+}
+
+export interface NatureInfo {
+  id: string;
+  label: string;
+  boosted?: "atk" | "def" | "spa" | "spd" | "spe";
+  nerfed?: "atk" | "def" | "spa" | "spd" | "spe";
+}
+
+export const NATURES: NatureInfo[] = [
+  { id: "HARDY", label: "Hardy (Neutral)" },
+  { id: "ADAMANT", label: "Adamant (+Atk, -SpA)", boosted: "atk", nerfed: "spa" },
+  { id: "JOLLY", label: "Jolly (+Spe, -SpA)", boosted: "spe", nerfed: "spa" },
+  { id: "MODEST", label: "Modest (+SpA, -Atk)", boosted: "spa", nerfed: "atk" },
+  { id: "TIMID", label: "Timid (+Spe, -Atk)", boosted: "spe", nerfed: "atk" },
+  { id: "BOLD", label: "Bold (+Def, -Atk)", boosted: "def", nerfed: "atk" },
+  { id: "IMPISH", label: "Impish (+Def, -SpA)", boosted: "def", nerfed: "spa" },
+  { id: "CALM", label: "Calm (+SpD, -Atk)", boosted: "spd", nerfed: "atk" },
+  { id: "CAREFUL", label: "Careful (+SpD, -SpA)", boosted: "spd", nerfed: "spa" },
+  { id: "BRAVE", label: "Brave (+Atk, -Spe)", boosted: "atk", nerfed: "spe" },
+  { id: "QUIET", label: "Quiet (+SpA, -Spe)", boosted: "spa", nerfed: "spe" },
+  { id: "RELAXED", label: "Relaxed (+Def, -Spe)", boosted: "def", nerfed: "spe" },
+  { id: "SASSY", label: "Sassy (+SpD, -Spe)", boosted: "spd", nerfed: "spe" },
+  { id: "NAIVE", label: "Naive (+Spe, -SpD)", boosted: "spe", nerfed: "spd" },
+  { id: "HASTY", label: "Hasty (+Spe, -Def)", boosted: "spe", nerfed: "def" },
+  { id: "LONELY", label: "Lonely (+Atk, -Def)", boosted: "atk", nerfed: "def" },
+  { id: "NAUGHTY", label: "Naughty (+Atk, -SpD)", boosted: "atk", nerfed: "spd" },
+  { id: "MILD", label: "Mild (+SpA, -Def)", boosted: "spa", nerfed: "def" },
+  { id: "RASH", label: "Rash (+SpA, -SpD)", boosted: "spa", nerfed: "spd" },
+  { id: "GENTLE", label: "Gentle (+SpD, -Def)", boosted: "spd", nerfed: "def" },
+  { id: "LAX", label: "Lax (+Def, -SpD)", boosted: "def", nerfed: "spd" },
+];

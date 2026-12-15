@@ -1,9 +1,7 @@
 package com.pokesim.api.dto;
 
 import com.pokesim.battle.BattleMode;
-import com.pokesim.engine.model.BattleFormat;
-import com.pokesim.engine.model.BattleStatus;
-import com.pokesim.engine.model.PlayerSide;
+import com.pokesim.engine.model.*;
 
 import java.util.List;
 
@@ -19,6 +17,12 @@ public record BattleStateDTO(
         boolean p2Ready,
         boolean p1NeedsSwitch,
         boolean p2NeedsSwitch,
+        Weather weather,
+        int weatherTurns,
+        Terrain terrain,
+        int terrainTurns,
+        SideHazardsDTO p1Hazards,
+        SideHazardsDTO p2Hazards,
         List<Integer> p1ActiveIndices,
         List<Integer> p2ActiveIndices,
         List<PokemonStateDTO> p1Team,

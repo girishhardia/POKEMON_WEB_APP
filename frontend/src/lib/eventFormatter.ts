@@ -132,7 +132,9 @@ export function formatBattleEvent(
       const text =
         event.volatileStatus === "CONFUSION"
           ? `${prefix} ${targetName} became confused!`
-          : `${prefix} ${targetName} is charging its attack!`;
+          : event.volatileStatus === "PROTECTED"
+            ? `${prefix} ${event.pokemonName ?? targetName} protected itself!`
+            : `${prefix} ${targetName} is charging its attack!`;
       return { text, tone: "status" };
     }
     case "VOLATILE_CURED": {
@@ -159,9 +161,70 @@ export function formatBattleEvent(
       };
     case "BATTLE_ENDED": {
       const won = event.winnerSide === viewerSide;
+      const reason = event.reason ? ` (${event.reason})` : "";
       return {
-        text: won ? "Victory! You won the battle!" : "Defeat! Your Pokémon fainted.",
+        text: (won ? "Victory! You won the battle!" : "Defeat! Your Pokémon fainted.") + reason,
         tone: "victory",
+      };
+    }
+    case "WEATHER_CHANGED": {
+      const labels: Record<string, string> = {
+        RAIN: "It started to rain!",
+        SUN: "The sunlight turned harsh!",
+        SANDSTORM: "A sandstorm kicked up!",
+        SNOW: "It started to snow!",
+        NONE: event.reason ?? "The weather cleared.",
+      };
+      return {
+        text: labels[event.weather ?? "NONE"] ?? "Weather changed.",
+        tone: "status",
+      };
+    }
+    case "TERRAIN_CHANGED": {
+      const labels: Record<string, string> = {
+        ELECTRIC: "An electric current ran across the battlefield!",
+        GRASSY: "Grass grew to cover the battlefield!",
+        PSYCHIC: "The battlefield got weird!",
+        MISTY: "Mist swirled around the battlefield!",
+        NONE: event.reason ?? "The terrain returned to normal.",
+      };
+      return {
+        text: labels[event.terrain ?? "NONE"] ?? "Terrain changed.",
+        tone: "status",
+      };
+    }
+    case "HAZARD_CHANGED": {
+      const targetLabel = event.targetSide === viewerSide ? "your team" : "the opposing team";
+      const hazardNames: Record<string, string> = {
+        STEALTH_ROCK: "Pointed stones",
+        SPIKES: "Spikes",
+        TOXIC_SPIKES: "Poison spikes",
+        STICKY_WEB: "Sticky Web",
+      };
+      const name = hazardNames[event.hazard ?? ""] ?? "Hazards";
+      if (event.added === false) {
+        return {
+          text: `${event.reason ?? "Pokémon"} cleared entry hazards from ${targetLabel}'s side!`,
+          tone: "effective",
+        };
+      }
+      return {
+        text: `${name} now surround ${targetLabel}!`,
+        tone: "status",
+      };
+    }
+    case "ABILITY_TRIGGERED": {
+      const prefix = event.actorSide === viewerSide ? "Your" : "Foe's";
+      return {
+        text: `[${event.abilityName ?? "Ability"}] ${prefix} ${event.pokemonName ?? "Pokémon"} ${event.detail ?? "activated its ability!"}`,
+        tone: "status",
+      };
+    }
+    case "ITEM_TRIGGERED": {
+      const prefix = event.actorSide === viewerSide ? "Your" : "Foe's";
+      return {
+        text: `[${event.itemName ?? "Item"}] ${prefix} ${event.pokemonName ?? "Pokémon"} ${event.detail ?? "used its item!"}`,
+        tone: "effective",
       };
     }
     default:

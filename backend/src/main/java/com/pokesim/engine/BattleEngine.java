@@ -2,6 +2,7 @@ package com.pokesim.engine;
 
 import com.pokesim.engine.calc.DamageCalculator;
 import com.pokesim.engine.calc.StatCalculator;
+import com.pokesim.engine.calc.TypeChart;
 import com.pokesim.engine.event.BattleEvent;
 import com.pokesim.engine.model.*;
 
@@ -27,6 +28,28 @@ public class BattleEngine {
         this.damageCalculator = new DamageCalculator();
     }
 
+    public List<BattleEvent> triggerBattleStartAbilities(BattleState state) {
+        List<BattleEvent> events = new ArrayList<>();
+        List<PokemonSlotRef> active = new ArrayList<>();
+        for (PlayerSide side : PlayerSide.values()) {
+            for (int slot : state.getLivingActiveSlots(side)) {
+                active.add(new PokemonSlotRef(side, slot));
+            }
+        }
+        active.sort((a, b) -> compareBySpeedDesc(
+                state,
+                state.getActivePokemon(a.side(), a.activeSlot()),
+                state.getActivePokemon(b.side(), b.activeSlot())
+        ));
+        for (PokemonSlotRef ref : active) {
+            PokemonInstance mon = state.getActivePokemon(ref.side(), ref.activeSlot());
+            if (mon != null && !mon.isFainted()) {
+                onPokemonEntered(state, ref.side(), ref.activeSlot(), mon, events);
+            }
+        }
+        return List.copyOf(events);
+    }
+
     public List<BattleEvent> resolveTurn(BattleState state, TurnAction p1Action, TurnAction p2Action) {
         return resolveTurn(state, List.of(p1Action), List.of(p2Action));
     }
@@ -45,7 +68,9 @@ public class BattleEngine {
 
         for (PlayerSide side : PlayerSide.values()) {
             for (int slot : state.getLivingActiveSlots(side)) {
-                state.getActivePokemon(side, slot).setFlinched(false);
+                PokemonInstance mon = state.getActivePokemon(side, slot);
+                mon.setFlinched(false);
+                mon.setProtectedThisTurn(false);
             }
         }
 
@@ -60,18 +85,21 @@ public class BattleEngine {
         // Phase 1: Switches resolve before moves
         List<ValidatedAction> switches = allActions.stream()
                 .filter(a -> a.action() instanceof TurnAction.SwitchPokemon)
-                .sorted((a, b) -> compareBySpeedDesc(a.actor(), b.actor()))
+                .sorted((a, b) -> compareBySpeedDesc(state, a.actor(), b.actor()))
                 .toList();
 
         for (ValidatedAction sw : switches) {
             TurnAction.SwitchPokemon switchAction = (TurnAction.SwitchPokemon) sw.action();
             executeSwitch(state, sw.side(), sw.activeSlot(), switchAction.teamIndex(), events);
+            if (checkTeamWipe(state, events)) {
+                return List.copyOf(events);
+            }
         }
 
         // Phase 2: Moves sorted by priority then effective speed
         List<ValidatedAction> moves = allActions.stream()
                 .filter(a -> a.action() instanceof TurnAction.UseMove)
-                .sorted(this::compareMoveActors)
+                .sorted((a, b) -> compareMoveActors(state, a, b))
                 .toList();
 
         for (ValidatedAction moveAct : moves) {
@@ -84,10 +112,15 @@ public class BattleEngine {
             }
         }
 
-        // Phase 3: End-of-turn status effects
+        // Phase 3: End-of-turn Weather, Terrain, Items, Status, and Speed Boost
+        applyEndOfTurnFieldEffects(state, events);
+        if (checkTeamWipe(state, events)) {
+            return List.copyOf(events);
+        }
+
         for (PlayerSide side : PlayerSide.values()) {
             for (int slot : state.getLivingActiveSlots(side)) {
-                applyEndOfTurnStatus(state, side, slot, events);
+                applyEndOfTurnPerPokemon(state, side, slot, events);
                 if (checkTeamWipe(state, events)) {
                     return List.copyOf(events);
                 }
@@ -114,6 +147,9 @@ public class BattleEngine {
         applySideForcedSwitches(state, PlayerSide.PLAYER_1, p1Switches, events);
         applySideForcedSwitches(state, PlayerSide.PLAYER_2, p2Switches, events);
 
+        if (checkTeamWipe(state, events)) {
+            return List.copyOf(events);
+        }
         if (!state.needsForcedSwitch(PlayerSide.PLAYER_1) && !state.needsForcedSwitch(PlayerSide.PLAYER_2)) {
             state.setStatus(BattleStatus.IN_PROGRESS);
         }
@@ -144,6 +180,10 @@ public class BattleEngine {
             PokemonInstance incoming = state.getTeam(side).get(choice.teamIndex());
             state.setActiveTeamIndex(side, choice.activeSlot(), choice.teamIndex());
             events.add(new BattleEvent.PokemonSwitchedIn(side, choice.activeSlot(), choice.teamIndex(), incoming.getName()));
+            applyEntryHazards(state, side, choice.activeSlot(), incoming, events);
+            if (!incoming.isFainted()) {
+                onPokemonEntered(state, side, choice.activeSlot(), incoming, events);
+            }
         }
     }
 
@@ -199,8 +239,17 @@ public class BattleEngine {
             return new ResolvedSlot(slot, slot.getMove(), idx, false, false);
         }
 
-        boolean anyPpLeft = pokemon.getMoves().stream().anyMatch(MoveSlot::hasPp);
-        if (!anyPpLeft) {
+        boolean assaultVest = pokemon.hasActiveItem("assault-vest");
+        String choiceLock = pokemon.getChoiceLockedMoveId();
+
+        boolean anyLegalMove = pokemon.getMoves().stream().anyMatch(ms -> {
+            if (!ms.hasPp()) return false;
+            if (assaultVest && ms.getMove().category() == MoveCategory.STATUS) return false;
+            if (choiceLock != null && !choiceLock.equals(ms.getMove().id())) return false;
+            return true;
+        });
+
+        if (!anyLegalMove) {
             return new ResolvedSlot(null, STRUGGLE, -1, true, false);
         }
 
@@ -212,32 +261,58 @@ public class BattleEngine {
         if (!slot.hasPp()) {
             throw new IllegalArgumentException("Move has no PP remaining: " + slot.getMove().name());
         }
+        if (assaultVest && slot.getMove().category() == MoveCategory.STATUS) {
+            throw new IllegalArgumentException("Assault Vest prevents selecting Status move: " + slot.getMove().name());
+        }
+        if (choiceLock != null && !choiceLock.equals(slot.getMove().id())) {
+            throw new IllegalArgumentException(pokemon.getName() + " is locked into " + choiceLock);
+        }
         return new ResolvedSlot(slot, slot.getMove(), moveIndex, false, false);
     }
 
-    private int compareMoveActors(ValidatedAction a, ValidatedAction b) {
-        int prioA = a.resolved().move().priority();
-        int prioB = b.resolved().move().priority();
+    private int compareMoveActors(BattleState state, ValidatedAction a, ValidatedAction b) {
+        int prioA = effectivePriority(state, a.actor(), a.resolved().move());
+        int prioB = effectivePriority(state, b.actor(), b.resolved().move());
         if (prioA != prioB) {
             return Integer.compare(prioB, prioA);
         }
-        return compareBySpeedDesc(a.actor(), b.actor());
+        return compareBySpeedDesc(state, a.actor(), b.actor());
     }
 
-    private int compareBySpeedDesc(PokemonInstance a, PokemonInstance b) {
-        int speA = effectiveSpeed(a);
-        int speB = effectiveSpeed(b);
+    private int effectivePriority(BattleState state, PokemonInstance actor, Move move) {
+        int base = move.priority();
+        if ("grassy-glide".equals(move.id()) && state.getTerrain() == Terrain.GRASSY && actor.isGrounded(false)) {
+            return base + 1;
+        }
+        return base;
+    }
+
+    private int compareBySpeedDesc(BattleState state, PokemonInstance a, PokemonInstance b) {
+        int speA = effectiveSpeed(state, a);
+        int speB = effectiveSpeed(state, b);
         if (speA != speB) {
             return Integer.compare(speB, speA);
         }
         return rng.nextBoolean() ? -1 : 1;
     }
 
-    private int effectiveSpeed(PokemonInstance pokemon) {
+    private int effectiveSpeed(BattleState state, PokemonInstance pokemon) {
+        if (pokemon == null) {
+            return 1;
+        }
         int stage = pokemon.getStages().get(StatType.SPE);
         double speed = pokemon.getStats().spe() * StatCalculator.stageMultiplier(stage);
         if (pokemon.getStatus() == StatusCondition.PARALYSIS) {
             speed *= 0.5;
+        }
+        if (pokemon.hasActiveItem("choice-scarf")) {
+            speed *= 1.5;
+        }
+        Weather weather = state.getWeather();
+        if ((weather == Weather.SUN && pokemon.hasAbility("chlorophyll"))
+                || (weather == Weather.RAIN && pokemon.hasAbility("swift-swim"))
+                || (weather == Weather.SANDSTORM && pokemon.hasAbility("sand-rush"))) {
+            speed *= 2.0;
         }
         return Math.max(1, (int) Math.floor(speed));
     }
@@ -251,12 +326,169 @@ public class BattleEngine {
     ) {
         PokemonInstance outgoing = state.getActivePokemon(side, activeSlot);
         if (outgoing != null) {
+            if (!outgoing.isFainted() && outgoing.hasAbility("regenerator") && outgoing.getCurrentHp() < outgoing.getMaxHp()) {
+                int healed = outgoing.heal(Math.max(1, outgoing.getMaxHp() / 3));
+                if (healed > 0) {
+                    events.add(new BattleEvent.AbilityTriggered(side, activeSlot, outgoing.getName(), "Regenerator", "restored HP upon switching out!"));
+                    events.add(new BattleEvent.HpHealed(side, activeSlot, outgoing.getName(), healed, outgoing.getCurrentHp(), outgoing.getMaxHp(), "Regenerator"));
+                }
+            }
             outgoing.clearVolatilesOnSwitchOut();
             events.add(new BattleEvent.PokemonSwitchedOut(side, activeSlot, outgoing.getName()));
         }
         PokemonInstance incoming = state.getTeam(side).get(benchTeamIndex);
         state.setActiveTeamIndex(side, activeSlot, benchTeamIndex);
         events.add(new BattleEvent.PokemonSwitchedIn(side, activeSlot, benchTeamIndex, incoming.getName()));
+        applyEntryHazards(state, side, activeSlot, incoming, events);
+        if (!incoming.isFainted()) {
+            onPokemonEntered(state, side, activeSlot, incoming, events);
+        }
+    }
+
+    private void onPokemonEntered(
+            BattleState state,
+            PlayerSide side,
+            int activeSlot,
+            PokemonInstance incoming,
+            List<BattleEvent> events
+    ) {
+        String ability = incoming.getAbilityId();
+        if (ability == null) {
+            return;
+        }
+        switch (ability) {
+            case "drizzle" -> setWeatherFromAbility(state, side, activeSlot, incoming, "Drizzle", Weather.RAIN, events);
+            case "drought" -> setWeatherFromAbility(state, side, activeSlot, incoming, "Drought", Weather.SUN, events);
+            case "sand-stream" -> setWeatherFromAbility(state, side, activeSlot, incoming, "Sand Stream", Weather.SANDSTORM, events);
+            case "snow-warning" -> setWeatherFromAbility(state, side, activeSlot, incoming, "Snow Warning", Weather.SNOW, events);
+            case "electric-surge" -> setTerrainFromAbility(state, side, activeSlot, incoming, "Electric Surge", Terrain.ELECTRIC, events);
+            case "grassy-surge" -> setTerrainFromAbility(state, side, activeSlot, incoming, "Grassy Surge", Terrain.GRASSY, events);
+            case "psychic-surge" -> setTerrainFromAbility(state, side, activeSlot, incoming, "Psychic Surge", Terrain.PSYCHIC, events);
+            case "misty-surge" -> setTerrainFromAbility(state, side, activeSlot, incoming, "Misty Surge", Terrain.MISTY, events);
+            case "intimidate" -> {
+                PlayerSide foeSide = side.opposite();
+                List<Integer> foeSlots = state.getLivingActiveSlots(foeSide);
+                if (!foeSlots.isEmpty()) {
+                    events.add(new BattleEvent.AbilityTriggered(side, activeSlot, incoming.getName(), "Intimidate", "cuts the opposing Pokémon's Attack!"));
+                    for (int foeSlot : foeSlots) {
+                        PokemonInstance foe = state.getActivePokemon(foeSide, foeSlot);
+                        if (foe != null && !foe.isFainted()) {
+                            int delta = foe.getStages().applyDelta(StatType.ATK, -1);
+                            if (delta != 0) {
+                                events.add(new BattleEvent.StatChanged(foeSide, foeSlot, StatType.ATK, delta, foe.getStages().get(StatType.ATK)));
+                            }
+                        }
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    private void setWeatherFromAbility(
+            BattleState state,
+            PlayerSide side,
+            int slot,
+            PokemonInstance source,
+            String abilityName,
+            Weather weather,
+            List<BattleEvent> events
+    ) {
+        if (state.getWeather() == weather) {
+            return;
+        }
+        state.setWeather(weather, 5);
+        events.add(new BattleEvent.AbilityTriggered(side, slot, source.getName(), abilityName, "summoned " + weather.getDisplayName() + "!"));
+        events.add(new BattleEvent.WeatherChanged(weather, 5, source.getName()));
+    }
+
+    private void setTerrainFromAbility(
+            BattleState state,
+            PlayerSide side,
+            int slot,
+            PokemonInstance source,
+            String abilityName,
+            Terrain terrain,
+            List<BattleEvent> events
+    ) {
+        if (state.getTerrain() == terrain) {
+            return;
+        }
+        state.setTerrain(terrain, 5);
+        events.add(new BattleEvent.AbilityTriggered(side, slot, source.getName(), abilityName, "created " + terrain.getDisplayName() + "!"));
+        events.add(new BattleEvent.TerrainChanged(terrain, 5, source.getName()));
+    }
+
+    private void applyEntryHazards(
+            BattleState state,
+            PlayerSide side,
+            int activeSlot,
+            PokemonInstance incoming,
+            List<BattleEvent> events
+    ) {
+        SideHazards hazards = state.getHazards(side);
+        if (!hazards.hasAny() || incoming.isFainted()) {
+            return;
+        }
+        if (incoming.hasActiveItem("heavy-duty-boots")) {
+            events.add(new BattleEvent.ItemTriggered(side, activeSlot, incoming.getName(), "Heavy-Duty Boots", "protected it from entry hazards!"));
+            return;
+        }
+
+        if (hazards.hasStealthRock() && !incoming.hasAbility("magic-guard")) {
+            double rockEff = TypeChart.multiplier(PokemonType.ROCK, incoming.getTypes());
+            int dmg = Math.max(1, (int) Math.floor(incoming.getMaxHp() * rockEff / 8.0));
+            incoming.applyDamage(dmg);
+            events.add(new BattleEvent.HazardChanged(side, HazardType.STEALTH_ROCK, 1, true, incoming.getName()));
+            events.add(new BattleEvent.DamageDealt(side, activeSlot, dmg, incoming.getCurrentHp(), incoming.getMaxHp(), rockEff, false));
+            checkAndTriggerSitrusBerry(side, activeSlot, incoming, events);
+            if (incoming.isFainted()) {
+                events.add(new BattleEvent.PokemonFainted(side, activeSlot, incoming.getName()));
+                return;
+            }
+        }
+
+        boolean grounded = incoming.isGrounded(false);
+        if (grounded && hazards.getSpikesLayers() > 0 && !incoming.hasAbility("magic-guard")) {
+            int layers = hazards.getSpikesLayers();
+            double fraction = switch (layers) {
+                case 1 -> 1.0 / 8.0;
+                case 2 -> 1.0 / 6.0;
+                default -> 1.0 / 4.0;
+            };
+            int dmg = Math.max(1, (int) Math.floor(incoming.getMaxHp() * fraction));
+            incoming.applyDamage(dmg);
+            events.add(new BattleEvent.HazardChanged(side, HazardType.SPIKES, layers, true, incoming.getName()));
+            events.add(new BattleEvent.DamageDealt(side, activeSlot, dmg, incoming.getCurrentHp(), incoming.getMaxHp(), 1.0, false));
+            checkAndTriggerSitrusBerry(side, activeSlot, incoming, events);
+            if (incoming.isFainted()) {
+                events.add(new BattleEvent.PokemonFainted(side, activeSlot, incoming.getName()));
+                return;
+            }
+        }
+
+        if (grounded && hazards.getToxicSpikesLayers() > 0) {
+            if (incoming.hasType(PokemonType.POISON)) {
+                hazards.clearToxicSpikes();
+                events.add(new BattleEvent.HazardChanged(side, HazardType.TOXIC_SPIKES, 0, false, incoming.getName()));
+            } else if (!incoming.hasType(PokemonType.STEEL)
+                    && incoming.getStatus() == StatusCondition.NONE
+                    && state.getTerrain() != Terrain.MISTY) {
+                StatusCondition cond = hazards.getToxicSpikesLayers() >= 2 ? StatusCondition.BADLY_POISONED : StatusCondition.POISON;
+                incoming.setStatus(cond);
+                events.add(new BattleEvent.StatusApplied(side, activeSlot, cond));
+                checkAndTriggerLumBerry(side, activeSlot, incoming, events);
+            }
+        }
+
+        if (grounded && hazards.hasStickyWeb()) {
+            int delta = incoming.getStages().applyDelta(StatType.SPE, -1);
+            events.add(new BattleEvent.HazardChanged(side, HazardType.STICKY_WEB, 1, true, incoming.getName()));
+            if (delta != 0) {
+                events.add(new BattleEvent.StatChanged(side, activeSlot, StatType.SPE, delta, incoming.getStages().get(StatType.SPE)));
+            }
+        }
     }
 
     private void executeMove(
@@ -287,13 +519,24 @@ public class BattleEngine {
         }
 
         Move move = resolved.move();
-        boolean finishingCharge = attacker.getChargingMoveIndex() != null;
+        if (!move.isProtect()) {
+            attacker.setConsecutiveProtectCount(0);
+        }
 
+        boolean finishingCharge = attacker.getChargingMoveIndex() != null;
         if (!finishingCharge) {
             if (resolved.slot() != null) {
                 resolved.slot().decrementPp();
             }
-            if (move.requiresCharge()) {
+            if (!resolved.struggle() && (attacker.hasActiveItem("choice-band")
+                    || attacker.hasActiveItem("choice-specs")
+                    || attacker.hasActiveItem("choice-scarf"))
+                    && attacker.getChoiceLockedMoveId() == null) {
+                attacker.setChoiceLockedMoveId(move.id());
+            }
+
+            boolean sunSolarBeam = "solar-beam".equals(move.id()) && state.getWeather() == Weather.SUN;
+            if (move.requiresCharge() && !sunSolarBeam) {
                 attacker.setChargingMoveIndex(resolved.moveIndex());
                 attacker.setSemiInvulnerable(move.semiInvulnerableState());
                 events.add(new BattleEvent.MoveUsed(actorSide, actorSlot, attacker.getName(), move.name(), move.type()));
@@ -307,6 +550,72 @@ public class BattleEngine {
 
         events.add(new BattleEvent.MoveUsed(actorSide, actorSlot, attacker.getName(), move.name(), move.type()));
 
+        // Field, Protect, Hazard, and Recovery utility moves
+        if (move.isProtect()) {
+            int count = attacker.getConsecutiveProtectCount();
+            int chanceDenominator = count <= 0 ? 1 : (int) Math.min(27, Math.pow(3, count));
+            if (rng.nextInt(chanceDenominator) == 0) {
+                attacker.setProtectedThisTurn(true);
+                attacker.setConsecutiveProtectCount(count + 1);
+                events.add(new BattleEvent.VolatileStatusApplied(actorSide, actorSlot, attacker.getName(), "PROTECTED"));
+            } else {
+                attacker.setConsecutiveProtectCount(0);
+                events.add(new BattleEvent.MoveMissed(actorSide, actorSlot, attacker.getName()));
+            }
+            return;
+        }
+
+        if (move.setsWeather() != null) {
+            state.setWeather(move.setsWeather(), 5);
+            events.add(new BattleEvent.WeatherChanged(move.setsWeather(), 5, attacker.getName()));
+            return;
+        }
+
+        if (move.setsTerrain() != null) {
+            state.setTerrain(move.setsTerrain(), 5);
+            events.add(new BattleEvent.TerrainChanged(move.setsTerrain(), 5, attacker.getName()));
+            return;
+        }
+
+        if (move.setsHazard() != null) {
+            PlayerSide targetSide = actorSide.opposite();
+            int newLayers = state.getHazards(targetSide).addHazard(move.setsHazard());
+            if (newLayers > 0) {
+                events.add(new BattleEvent.HazardChanged(targetSide, move.setsHazard(), newLayers, true, attacker.getName()));
+            } else {
+                events.add(new BattleEvent.MoveMissed(actorSide, actorSlot, attacker.getName()));
+            }
+            return;
+        }
+
+        if (move.healPercent() > 0) {
+            int healPct = move.healPercent();
+            if ("synthesis".equals(move.id()) || "moonlight".equals(move.id())) {
+                if (state.getWeather() == Weather.SUN) {
+                    healPct = 67;
+                } else if (state.getWeather() != Weather.NONE) {
+                    healPct = 25;
+                }
+            }
+            int healTarget = Math.max(1, (attacker.getMaxHp() * healPct + 50) / 100);
+            int healed = attacker.heal(healTarget);
+            if (healed > 0) {
+                events.add(new BattleEvent.HpHealed(actorSide, actorSlot, attacker.getName(), healed, attacker.getCurrentHp(), attacker.getMaxHp(), "restored HP"));
+            } else {
+                events.add(new BattleEvent.MoveMissed(actorSide, actorSlot, attacker.getName()));
+            }
+            return;
+        }
+
+        if ("defog".equals(move.id())) {
+            for (PlayerSide s : PlayerSide.values()) {
+                if (state.getHazards(s).hasAny()) {
+                    state.getHazards(s).clearAll();
+                    events.add(new BattleEvent.HazardChanged(s, HazardType.STEALTH_ROCK, 0, false, attacker.getName()));
+                }
+            }
+        }
+
         List<PokemonSlotRef> targets = resolveTargets(state, actorSide, actorSlot, move, useMove);
         if (targets.isEmpty()) {
             events.add(new BattleEvent.MoveMissed(actorSide, actorSlot, attacker.getName()));
@@ -316,10 +625,33 @@ public class BattleEngine {
         boolean spread = targets.size() > 1;
         int totalDamageDealt = 0;
         boolean anyTargetHit = false;
+        boolean ignoreDefenderAbility = attacker.hasAbility("mold-breaker");
+        boolean sheerForceSuppressed = attacker.hasAbility("sheer-force") && move.hasSecondaryEffect();
 
         for (PokemonSlotRef targetRef : targets) {
             PokemonInstance defender = state.getActivePokemon(targetRef.side(), targetRef.activeSlot());
             if (defender == null || defender.isFainted()) {
+                continue;
+            }
+
+            // Psychic Terrain blocks opponent priority moves against grounded defenders
+            int effPrio = effectivePriority(state, attacker, move);
+            if (state.getTerrain() == Terrain.PSYCHIC
+                    && effPrio > 0
+                    && targetRef.side() != actorSide
+                    && defender.isGrounded(ignoreDefenderAbility)) {
+                events.add(new BattleEvent.ActionPrevented(actorSide, actorSlot, attacker.getName(), StatusCondition.NONE, "is blocked by Psychic Terrain!"));
+                continue;
+            }
+
+            // Protect blocks incoming opposing moves
+            if (defender.isProtectedThisTurn() && targetRef.side() != actorSide) {
+                events.add(new BattleEvent.ActionPrevented(targetRef.side(), targetRef.activeSlot(), defender.getName(), StatusCondition.NONE, "protected itself!"));
+                continue;
+            }
+
+            // Ability / Item immunities
+            if (handleImmunityOrAbsorption(actorSide, actorSlot, targetRef, defender, move, ignoreDefenderAbility, events)) {
                 continue;
             }
 
@@ -333,7 +665,6 @@ public class BattleEngine {
 
             anyTargetHit = true;
             double lastEffectiveness = 1.0;
-            int damageToThisTarget = 0;
 
             if (move.category() != MoveCategory.STATUS) {
                 int hits = rollHitCount(move);
@@ -345,30 +676,75 @@ public class BattleEngine {
                         break;
                     }
                     DamageCalculator.DamageResult result = damageCalculator.calculate(
-                            attacker, defender, move, powerOverride, allowTypeCalc, spread, rng
+                            attacker, defender, move, powerOverride, allowTypeCalc, spread,
+                            state.getWeather(), state.getTerrain(), rng
                     );
                     lastEffectiveness = result.effectiveness();
-                    damageToThisTarget += result.damage();
-                    totalDamageDealt += result.damage();
-                    defender.applyDamage(result.damage());
+
+                    if (result.effectiveness() == 0.0) {
+                        events.add(new BattleEvent.DamageDealt(
+                                targetRef.side(), targetRef.activeSlot(), 0,
+                                defender.getCurrentHp(), defender.getMaxHp(), 0.0, false
+                        ));
+                        if (move.crashOnMiss() && !spread) {
+                            applyCrashDamage(actorSide, actorSlot, attacker, events);
+                        }
+                        break;
+                    }
+
+                    int actualDamage = result.damage();
+                    String survivalReason = null;
+                    boolean survivedBySturdy = false;
+                    boolean survivedBySash = false;
+
+                    if (actualDamage >= defender.getCurrentHp() && defender.getCurrentHp() == defender.getMaxHp() && defender.getMaxHp() > 1) {
+                        if (!ignoreDefenderAbility && defender.hasAbility("sturdy")) {
+                            actualDamage = defender.getMaxHp() - 1;
+                            survivedBySturdy = true;
+                            survivalReason = "Sturdy";
+                        } else if (defender.hasActiveItem("focus-sash")) {
+                            actualDamage = defender.getMaxHp() - 1;
+                            survivedBySash = true;
+                            defender.consumeItem();
+                            survivalReason = "Focus Sash";
+                        }
+                    }
+
+                    totalDamageDealt += actualDamage;
+                    defender.applyDamage(actualDamage);
                     events.add(new BattleEvent.DamageDealt(
                             targetRef.side(),
                             targetRef.activeSlot(),
-                            result.damage(),
+                            actualDamage,
                             defender.getCurrentHp(),
                             defender.getMaxHp(),
                             result.effectiveness(),
                             result.critical()
                     ));
 
-                    if (result.effectiveness() == 0.0 && move.crashOnMiss() && !spread) {
-                        applyCrashDamage(actorSide, actorSlot, attacker, events);
-                        break;
+                    if (survivedBySturdy) {
+                        events.add(new BattleEvent.AbilityTriggered(targetRef.side(), targetRef.activeSlot(), defender.getName(), survivalReason, "endured the lethal hit!"));
+                    } else if (survivedBySash) {
+                        events.add(new BattleEvent.ItemTriggered(targetRef.side(), targetRef.activeSlot(), defender.getName(), survivalReason, "hung on at 1 HP!"));
+                    }
+
+                    if (actualDamage > 0 && defender.hasActiveItem("air-balloon") && !defender.isAirBalloonPopped()) {
+                        defender.popAirBalloon();
+                        events.add(new BattleEvent.ItemTriggered(targetRef.side(), targetRef.activeSlot(), defender.getName(), "Air Balloon", "popped!"));
                     }
 
                     if (move.type() == PokemonType.FIRE && defender.getStatus() == StatusCondition.FREEZE && !defender.isFainted()) {
                         defender.setStatus(StatusCondition.NONE);
                         events.add(new BattleEvent.StatusCured(targetRef.side(), targetRef.activeSlot(), defender.getName(), StatusCondition.FREEZE));
+                    }
+
+                    if (!defender.isFainted()) {
+                        checkAndTriggerSitrusBerry(targetRef.side(), targetRef.activeSlot(), defender, events);
+                    }
+
+                    // Contact triggers
+                    if (move.makesContact() && actualDamage > 0 && !attacker.isFainted()) {
+                        applyContactEffects(state, actorSide, actorSlot, attacker, targetRef, defender, ignoreDefenderAbility, events);
                     }
 
                     if (defender.isFainted()) {
@@ -379,28 +755,44 @@ public class BattleEngine {
             }
 
             if (lastEffectiveness > 0.0 && !move.statChanges().isEmpty()) {
-                for (StatChangeEffect effect : move.statChanges()) {
-                    if (rollPercent(effect.chance())) {
-                        applyStatChange(state, actorSide, actorSlot, targetRef, effect, events);
+                boolean applyMoveStatChanges = move.category() == MoveCategory.STATUS
+                        || !sheerForceSuppressed
+                        || move.statChanges().stream().allMatch(sc -> sc.target() == MoveTarget.SELF);
+                if (applyMoveStatChanges) {
+                    for (StatChangeEffect effect : move.statChanges()) {
+                        if (sheerForceSuppressed && effect.target() == MoveTarget.OPPONENT) {
+                            continue;
+                        }
+                        if (rollPercent(effect.chance())) {
+                            applyStatChange(state, actorSide, actorSlot, targetRef, effect, events);
+                        }
                     }
                 }
             }
 
-            if (lastEffectiveness > 0.0 && move.statusEffect() != null && !defender.isFainted()) {
-                applySecondaryStatus(targetRef.side(), targetRef.activeSlot(), defender, move.statusEffect(), events);
+            if (lastEffectiveness > 0.0 && move.statusEffect() != null && !defender.isFainted() && !sheerForceSuppressed) {
+                applySecondaryStatus(state, targetRef.side(), targetRef.activeSlot(), defender, move.statusEffect(), events);
             }
 
-            if (lastEffectiveness > 0.0 && move.confusionChance() > 0 && !defender.isFainted() && !defender.isConfused()) {
-                if (rollPercent(move.confusionChance())) {
+            if (lastEffectiveness > 0.0 && move.confusionChance() > 0 && !defender.isFainted() && !defender.isConfused() && !sheerForceSuppressed) {
+                if (!(state.getTerrain() == Terrain.MISTY && defender.isGrounded(false)) && rollPercent(move.confusionChance())) {
                     defender.setConfusionTurns(rng.nextInt(4) + 2);
                     events.add(new BattleEvent.VolatileStatusApplied(targetRef.side(), targetRef.activeSlot(), defender.getName(), "CONFUSION"));
+                    checkAndTriggerLumBerry(targetRef.side(), targetRef.activeSlot(), defender, events);
                 }
             }
 
-            if (lastEffectiveness > 0.0 && move.flinchChance() > 0 && !defender.isFainted()) {
+            if (lastEffectiveness > 0.0 && move.flinchChance() > 0 && !defender.isFainted() && !sheerForceSuppressed) {
                 if (rollPercent(move.flinchChance())) {
                     defender.setFlinched(true);
                 }
+            }
+        }
+
+        if ("rapid-spin".equals(move.id()) && anyTargetHit && !attacker.isFainted()) {
+            if (state.getHazards(actorSide).hasAny()) {
+                state.getHazards(actorSide).clearAll();
+                events.add(new BattleEvent.HazardChanged(actorSide, HazardType.STEALTH_ROCK, 0, false, attacker.getName()));
             }
         }
 
@@ -422,11 +814,144 @@ public class BattleEngine {
             } else if (totalDamageDealt > 0 && move.recoilPercent() > 0) {
                 int recoilDamage = Math.max(1, (int) Math.round(totalDamageDealt * move.recoilPercent() / 100.0));
                 applyRecoil(actorSide, actorSlot, attacker, recoilDamage, "recoil", events);
+            } else if (totalDamageDealt > 0 && attacker.hasActiveItem("life-orb") && !sheerForceSuppressed && !attacker.hasAbility("magic-guard")) {
+                int lifeOrbRecoil = Math.max(1, attacker.getMaxHp() / 10);
+                applyRecoil(actorSide, actorSlot, attacker, lifeOrbRecoil, "Life Orb recoil", events);
             }
         }
 
         if (anyTargetHit && move.requiresRecharge() && !attacker.isFainted()) {
             attacker.setMustRecharge(true);
+        }
+    }
+
+    private boolean handleImmunityOrAbsorption(
+            PlayerSide actorSide,
+            int actorSlot,
+            PokemonSlotRef targetRef,
+            PokemonInstance defender,
+            Move move,
+            boolean ignoreDefenderAbility,
+            List<BattleEvent> events
+    ) {
+        if (move.category() == MoveCategory.STATUS && !move.id().equals("thunder-wave")) {
+            return false;
+        }
+        if (move.type() == PokemonType.GROUND && move.category() != MoveCategory.STATUS) {
+            if (!ignoreDefenderAbility && defender.hasAbility("levitate")) {
+                events.add(new BattleEvent.AbilityTriggered(targetRef.side(), targetRef.activeSlot(), defender.getName(), "Levitate", "makes it immune to Ground moves!"));
+                return true;
+            }
+            if (defender.hasActiveItem("air-balloon") && !defender.isAirBalloonPopped()) {
+                events.add(new BattleEvent.ItemTriggered(targetRef.side(), targetRef.activeSlot(), defender.getName(), "Air Balloon", "makes it immune to Ground moves!"));
+                return true;
+            }
+        }
+        if (ignoreDefenderAbility || targetRef.side() == actorSide) {
+            return false;
+        }
+        if (move.type() == PokemonType.FIRE && defender.hasAbility("flash-fire")) {
+            defender.setFlashFireBoosted(true);
+            events.add(new BattleEvent.AbilityTriggered(targetRef.side(), targetRef.activeSlot(), defender.getName(), "Flash Fire", "absorbed Fire to power up!"));
+            return true;
+        }
+        if (move.type() == PokemonType.WATER && defender.hasAbility("water-absorb")) {
+            int healed = defender.heal(Math.max(1, defender.getMaxHp() / 4));
+            events.add(new BattleEvent.AbilityTriggered(targetRef.side(), targetRef.activeSlot(), defender.getName(), "Water Absorb", "absorbed the Water attack!"));
+            if (healed > 0) {
+                events.add(new BattleEvent.HpHealed(targetRef.side(), targetRef.activeSlot(), defender.getName(), healed, defender.getCurrentHp(), defender.getMaxHp(), "Water Absorb"));
+            }
+            return true;
+        }
+        if (move.type() == PokemonType.ELECTRIC && defender.hasAbility("volt-absorb")) {
+            int healed = defender.heal(Math.max(1, defender.getMaxHp() / 4));
+            events.add(new BattleEvent.AbilityTriggered(targetRef.side(), targetRef.activeSlot(), defender.getName(), "Volt Absorb", "absorbed the Electric attack!"));
+            if (healed > 0) {
+                events.add(new BattleEvent.HpHealed(targetRef.side(), targetRef.activeSlot(), defender.getName(), healed, defender.getCurrentHp(), defender.getMaxHp(), "Volt Absorb"));
+            }
+            return true;
+        }
+        if (move.type() == PokemonType.ELECTRIC && defender.hasAbility("lightning-rod")) {
+            events.add(new BattleEvent.AbilityTriggered(targetRef.side(), targetRef.activeSlot(), defender.getName(), "Lightning Rod", "drew in the Electric attack!"));
+            int delta = defender.getStages().applyDelta(StatType.SPA, 1);
+            if (delta != 0) {
+                events.add(new BattleEvent.StatChanged(targetRef.side(), targetRef.activeSlot(), StatType.SPA, delta, defender.getStages().get(StatType.SPA)));
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private void applyContactEffects(
+            BattleState state,
+            PlayerSide actorSide,
+            int actorSlot,
+            PokemonInstance attacker,
+            PokemonSlotRef defenderRef,
+            PokemonInstance defender,
+            boolean ignoreDefenderAbility,
+            List<BattleEvent> events
+    ) {
+        if (defender.hasActiveItem("rocky-helmet") && !attacker.hasAbility("magic-guard")) {
+            int chip = Math.max(1, attacker.getMaxHp() / 6);
+            events.add(new BattleEvent.ItemTriggered(defenderRef.side(), defenderRef.activeSlot(), defender.getName(), "Rocky Helmet", "hurt the attacker on contact!"));
+            applyRecoil(actorSide, actorSlot, attacker, chip, "Rocky Helmet", events);
+            if (attacker.isFainted()) return;
+        }
+
+        if (ignoreDefenderAbility) {
+            return;
+        }
+
+        if ((defender.hasAbility("rough-skin") || defender.hasAbility("iron-barbs")) && !attacker.hasAbility("magic-guard")) {
+            String abName = defender.hasAbility("rough-skin") ? "Rough Skin" : "Iron Barbs";
+            int chip = Math.max(1, attacker.getMaxHp() / 8);
+            events.add(new BattleEvent.AbilityTriggered(defenderRef.side(), defenderRef.activeSlot(), defender.getName(), abName, "hurt the attacker on contact!"));
+            applyRecoil(actorSide, actorSlot, attacker, chip, abName, events);
+            if (attacker.isFainted()) return;
+        }
+
+        if (defender.hasAbility("static") && attacker.getStatus() == StatusCondition.NONE && rollPercent(30)) {
+            events.add(new BattleEvent.AbilityTriggered(defenderRef.side(), defenderRef.activeSlot(), defender.getName(), "Static", "triggered on contact!"));
+            applySecondaryStatus(state, actorSide, actorSlot, attacker, new StatusEffect(StatusCondition.PARALYSIS, 100), events);
+        } else if (defender.hasAbility("flame-body") && attacker.getStatus() == StatusCondition.NONE && rollPercent(30)) {
+            events.add(new BattleEvent.AbilityTriggered(defenderRef.side(), defenderRef.activeSlot(), defender.getName(), "Flame Body", "triggered on contact!"));
+            applySecondaryStatus(state, actorSide, actorSlot, attacker, new StatusEffect(StatusCondition.BURN, 100), events);
+        } else if (defender.hasAbility("poison-point") && attacker.getStatus() == StatusCondition.NONE && rollPercent(30)) {
+            events.add(new BattleEvent.AbilityTriggered(defenderRef.side(), defenderRef.activeSlot(), defender.getName(), "Poison Point", "triggered on contact!"));
+            applySecondaryStatus(state, actorSide, actorSlot, attacker, new StatusEffect(StatusCondition.POISON, 100), events);
+        }
+    }
+
+    private void checkAndTriggerSitrusBerry(PlayerSide side, int slot, PokemonInstance mon, List<BattleEvent> events) {
+        if (!mon.isFainted() && mon.hasActiveItem("sitrus-berry") && mon.getCurrentHp() <= mon.getMaxHp() / 2) {
+            mon.consumeItem();
+            int healed = mon.heal(Math.max(1, mon.getMaxHp() / 4));
+            events.add(new BattleEvent.ItemTriggered(side, slot, mon.getName(), "Sitrus Berry", "restored HP!"));
+            if (healed > 0) {
+                events.add(new BattleEvent.HpHealed(side, slot, mon.getName(), healed, mon.getCurrentHp(), mon.getMaxHp(), "Sitrus Berry"));
+            }
+        }
+    }
+
+    private void checkAndTriggerLumBerry(PlayerSide side, int slot, PokemonInstance mon, List<BattleEvent> events) {
+        if (mon.isFainted() || !mon.hasActiveItem("lum-berry")) {
+            return;
+        }
+        StatusCondition st = mon.getStatus();
+        boolean confused = mon.isConfused();
+        if (st == StatusCondition.NONE && !confused) {
+            return;
+        }
+        mon.consumeItem();
+        events.add(new BattleEvent.ItemTriggered(side, slot, mon.getName(), "Lum Berry", "cured its status condition!"));
+        if (st != StatusCondition.NONE) {
+            mon.setStatus(StatusCondition.NONE);
+            events.add(new BattleEvent.StatusCured(side, slot, mon.getName(), st));
+        }
+        if (confused) {
+            mon.setConfusionTurns(0);
+            events.add(new BattleEvent.VolatileStatusCured(side, slot, mon.getName(), "CONFUSION"));
         }
     }
 
@@ -439,8 +964,8 @@ public class BattleEngine {
     ) {
         PlayerSide foeSide = actorSide.opposite();
         return switch (move.targetScope()) {
-            case SELF -> List.of(new PokemonSlotRef(actorSide, actorSlot));
-            case ALL_OPPONENTS -> state.getLivingActiveSlots(foeSide).stream()
+            case SELF, FIELD -> List.of(new PokemonSlotRef(actorSide, actorSlot));
+            case ALL_OPPONENTS, OPPONENT_SIDE -> state.getLivingActiveSlots(foeSide).stream()
                     .map(s -> new PokemonSlotRef(foeSide, s))
                     .toList();
             case ALL_OTHERS -> {
@@ -462,7 +987,6 @@ public class BattleEngine {
                 if (chosen != null && !chosen.isFainted()) {
                     yield List.of(new PokemonSlotRef(chosenSide, chosenSlot));
                 }
-                // Official Doubles KO redirection to another living opponent
                 List<Integer> livingFoes = state.getLivingActiveSlots(foeSide);
                 if (!livingFoes.isEmpty()) {
                     yield List.of(new PokemonSlotRef(foeSide, livingFoes.get(0)));
@@ -603,6 +1127,9 @@ public class BattleEngine {
                 actorSide, actorSlot, attacker.getName(), damage,
                 attacker.getCurrentHp(), attacker.getMaxHp(), reason
         ));
+        if (!attacker.isFainted()) {
+            checkAndTriggerSitrusBerry(actorSide, actorSlot, attacker, events);
+        }
         if (attacker.isFainted()) {
             events.add(new BattleEvent.PokemonFainted(actorSide, actorSlot, attacker.getName()));
         }
@@ -655,6 +1182,7 @@ public class BattleEngine {
     }
 
     private void applySecondaryStatus(
+            BattleState state,
             PlayerSide targetSide,
             int targetSlot,
             PokemonInstance defender,
@@ -662,6 +1190,13 @@ public class BattleEngine {
             List<BattleEvent> events
     ) {
         if (defender.getStatus() != StatusCondition.NONE) {
+            return;
+        }
+        boolean grounded = defender.isGrounded(false);
+        if (grounded && state.getTerrain() == Terrain.MISTY) {
+            return;
+        }
+        if (grounded && state.getTerrain() == Terrain.ELECTRIC && effect.status() == StatusCondition.SLEEP) {
             return;
         }
         if (effect.status() == StatusCondition.BURN && defender.hasType(PokemonType.FIRE)) {
@@ -683,43 +1218,108 @@ public class BattleEngine {
                 defender.setSleepTurns(rng.nextInt(3) + 1);
             }
             events.add(new BattleEvent.StatusApplied(targetSide, targetSlot, effect.status()));
+            checkAndTriggerLumBerry(targetSide, targetSlot, defender, events);
         }
     }
 
-    private void applyEndOfTurnStatus(
+    private void applyEndOfTurnFieldEffects(BattleState state, List<BattleEvent> events) {
+        if (state.getWeather() == Weather.SANDSTORM) {
+            for (PlayerSide side : PlayerSide.values()) {
+                for (int slot : state.getLivingActiveSlots(side)) {
+                    PokemonInstance mon = state.getActivePokemon(side, slot);
+                    if (mon == null || mon.isFainted()) continue;
+                    boolean immune = mon.hasType(PokemonType.ROCK)
+                            || mon.hasType(PokemonType.GROUND)
+                            || mon.hasType(PokemonType.STEEL)
+                            || mon.hasAbility("magic-guard")
+                            || mon.hasAbility("sand-rush");
+                    if (!immune) {
+                        int chip = Math.max(1, mon.getMaxHp() / 16);
+                        mon.applyDamage(chip);
+                        events.add(new BattleEvent.RecoilDamage(side, slot, mon.getName(), chip, mon.getCurrentHp(), mon.getMaxHp(), "the sandstorm"));
+                        checkAndTriggerSitrusBerry(side, slot, mon, events);
+                        if (mon.isFainted()) {
+                            events.add(new BattleEvent.PokemonFainted(side, slot, mon.getName()));
+                        }
+                    }
+                }
+            }
+        }
+        if (state.decrementWeather()) {
+            events.add(new BattleEvent.WeatherChanged(Weather.NONE, 0, "The weather cleared"));
+        }
+
+        if (state.getTerrain() == Terrain.GRASSY) {
+            for (PlayerSide side : PlayerSide.values()) {
+                for (int slot : state.getLivingActiveSlots(side)) {
+                    PokemonInstance mon = state.getActivePokemon(side, slot);
+                    if (mon == null || mon.isFainted() || !mon.isGrounded(false)) continue;
+                    int healed = mon.heal(Math.max(1, mon.getMaxHp() / 16));
+                    if (healed > 0) {
+                        events.add(new BattleEvent.HpHealed(side, slot, mon.getName(), healed, mon.getCurrentHp(), mon.getMaxHp(), "Grassy Terrain"));
+                    }
+                }
+            }
+        }
+        if (state.decrementTerrain()) {
+            events.add(new BattleEvent.TerrainChanged(Terrain.NONE, 0, "The terrain faded"));
+        }
+    }
+
+    private void applyEndOfTurnPerPokemon(
             BattleState state,
             PlayerSide side,
             int activeSlot,
             List<BattleEvent> events
     ) {
         PokemonInstance pokemon = state.getActivePokemon(side, activeSlot);
-        if (pokemon == null || pokemon.isFainted() || pokemon.getStatus() == StatusCondition.NONE) {
+        if (pokemon == null || pokemon.isFainted()) {
             return;
         }
 
-        int damage = switch (pokemon.getStatus()) {
-            case BURN -> Math.max(1, pokemon.getMaxHp() / 16);
-            case POISON -> Math.max(1, pokemon.getMaxHp() / 8);
-            case BADLY_POISONED -> {
-                int dmg = Math.max(1, (pokemon.getMaxHp() * pokemon.getToxicCounter()) / 16);
-                pokemon.incrementToxicCounter();
-                yield dmg;
+        if (pokemon.hasActiveItem("leftovers") && pokemon.getCurrentHp() < pokemon.getMaxHp()) {
+            int healed = pokemon.heal(Math.max(1, pokemon.getMaxHp() / 16));
+            if (healed > 0) {
+                events.add(new BattleEvent.ItemTriggered(side, activeSlot, pokemon.getName(), "Leftovers", "restored a little HP!"));
+                events.add(new BattleEvent.HpHealed(side, activeSlot, pokemon.getName(), healed, pokemon.getCurrentHp(), pokemon.getMaxHp(), "Leftovers"));
             }
-            case PARALYSIS, SLEEP, FREEZE, NONE -> 0;
-        };
+        }
 
-        if (damage > 0) {
-            pokemon.applyDamage(damage);
-            events.add(new BattleEvent.StatusDamage(
-                    side,
-                    activeSlot,
-                    pokemon.getStatus(),
-                    damage,
-                    pokemon.getCurrentHp(),
-                    pokemon.getMaxHp()
-            ));
-            if (pokemon.isFainted()) {
-                events.add(new BattleEvent.PokemonFainted(side, activeSlot, pokemon.getName()));
+        if (pokemon.getStatus() != StatusCondition.NONE && !pokemon.hasAbility("magic-guard")) {
+            int damage = switch (pokemon.getStatus()) {
+                case BURN -> Math.max(1, pokemon.getMaxHp() / 16);
+                case POISON -> Math.max(1, pokemon.getMaxHp() / 8);
+                case BADLY_POISONED -> {
+                    int dmg = Math.max(1, (pokemon.getMaxHp() * pokemon.getToxicCounter()) / 16);
+                    pokemon.incrementToxicCounter();
+                    yield dmg;
+                }
+                case PARALYSIS, SLEEP, FREEZE, NONE -> 0;
+            };
+
+            if (damage > 0) {
+                pokemon.applyDamage(damage);
+                events.add(new BattleEvent.StatusDamage(
+                        side,
+                        activeSlot,
+                        pokemon.getStatus(),
+                        damage,
+                        pokemon.getCurrentHp(),
+                        pokemon.getMaxHp()
+                ));
+                checkAndTriggerSitrusBerry(side, activeSlot, pokemon, events);
+                if (pokemon.isFainted()) {
+                    events.add(new BattleEvent.PokemonFainted(side, activeSlot, pokemon.getName()));
+                    return;
+                }
+            }
+        }
+
+        if (pokemon.hasAbility("speed-boost")) {
+            int delta = pokemon.getStages().applyDelta(StatType.SPE, 1);
+            if (delta != 0) {
+                events.add(new BattleEvent.AbilityTriggered(side, activeSlot, pokemon.getName(), "Speed Boost", "raised its Speed!"));
+                events.add(new BattleEvent.StatChanged(side, activeSlot, StatType.SPE, delta, pokemon.getStages().get(StatType.SPE)));
             }
         }
     }

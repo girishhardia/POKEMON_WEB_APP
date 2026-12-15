@@ -21,6 +21,10 @@ public record PokemonStateDTO(
         boolean confused,
         boolean mustRecharge,
         Integer chargingMoveIndex,
+        String abilityId,
+        String itemId,
+        boolean itemConsumed,
+        String nature,
         Map<StatType, Integer> stages,
         SpriteSet sprites,
         List<MoveSlotDTO> moves
